@@ -1,0 +1,1458 @@
+<!DOCTYPE html><html lang="zh-CN"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/logo.png"><title>LazyPeer 懒人搭子 · 免费 AI 语音工作台</title><meta name="description" content="懒得打字？开口就行。LazyPeer 懒人搭子，免费的在线 AI 语音工作台，无需登录，上传音视频即可转写、润色和导出文稿。"><style>*{box-sizing:border-box}body{margin:0;background:#fafbf9;color:#243b33;font:14px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}button,input,select{font:inherit}button{cursor:pointer}button:hover{filter:brightness(.96)}aside{position:fixed;width:228px;inset:0 auto 0 0;background:#f1f4ef;border-right:1px solid #e2e7df;padding:32px 22px;display:flex;flex-direction:column}.logo{font-size:25px;font-weight:750;letter-spacing:2px}.logo span{background:#264d3c;color:white;border-radius:12px;padding:6px 9px;margin-right:9px}small{color:#89928b}.nav{margin-top:45px}.nav button{display:block;border:0;background:none;width:100%;text-align:left;padding:13px 17px;color:#69766e;margin:6px 0;border-radius:8px}.nav button.active{background:#e0e9dd;color:#294f39;font-weight:600}.space{margin:30px 16px 10px;font-size:11px;color:#98a096;letter-spacing:2px}.bottom{margin-top:auto}.plan{border:1px solid #d9e1d5;padding:16px;border-radius:12px;font-size:12px}.bar{height:4px;background:#dbe2d6;border-radius:4px;margin:13px 0}.bar:before{content:'';display:block;width:30%;height:100%;background:#739166}.profile{margin:23px 0 0;display:flex;align-items:center;gap:12px}.avatar{background:#e0e6d8;padding:10px;border-radius:50%}main{margin-left:228px;padding:0 48px 40px;max-width:1600px}header{height:84px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e8ebe5;color:#7a857c;font-size:12px}.headright{display:flex;gap:25px;align-items:center}.intro{display:flex;justify-content:space-between;align-items:center;margin:40px 0 28px}h1{font-size:28px;letter-spacing:-1px;margin:0 0 10px;font-weight:600}p{color:#889187;line-height:1.7}.pill{border:1px solid #dce4d7;border-radius:30px;padding:8px 13px;font-size:11px;color:#6b7f61;background:#f2f6ed}.hero{display:grid;grid-template-columns:1fr 260px;background:white;border:1px solid #e1e7dc;border-radius:16px;overflow:hidden}.upload{padding:35px;text-align:center;margin:20px;border:1px dashed #bdcdb6;border-radius:10px;background:#fcfdf9}.upload .icon{width:50px;height:50px;background:#edf2e7;border-radius:14px;margin:0 auto 17px;display:grid;place-items:center;font-size:26px}.upload h2{font-size:17px;font-weight:500;margin:10px}.upload p{font-size:12px}.primary{background:#2f503d;color:white;border:0;border-radius:7px;padding:12px 23px}.secondary{background:white;border:1px solid #dce2d8;border-radius:7px;padding:10px 15px;color:#5c6f60}.settings{border-left:1px solid #edf0e8;background:#f8faf5;padding:30px 25px}.settings label{display:block;font-size:12px;margin:10px 0;color:#6a7868}select{width:100%;padding:10px;border:1px solid #dde4d6;border-radius:6px;background:white;color:#4b5e4b}.check{display:flex;justify-content:space-between;align-items:center;margin-top:24px;font-size:12px}.benefits{display:flex;gap:32px;margin:17px 4px 38px;color:#899681;font-size:11px}.sectionhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}h2{font-size:18px;font-weight:600}.tools{display:flex;gap:10px}.search{border:1px solid #dfe5da;background:white;border-radius:7px;padding:10px 14px;width:225px}.tabs{border-bottom:1px solid #e4e9df;display:flex;gap:28px}.tabs button{border:0;background:none;padding:0 2px 16px;color:#8c9689}.tabs button.active{color:#31573d;border-bottom:2px solid #31573d}table{width:100%;border-collapse:collapse;text-align:left}th{font-size:11px;color:#99a18f;font-weight:400;padding:17px 12px}td{padding:20px 12px;border-bottom:1px solid #e9ede5;font-size:12px;color:#809077}td:first-child{color:#354c39;font-size:13px}.file{display:inline-grid;place-items:center;background:#edf1e6;width:38px;height:42px;border-radius:7px;font-size:18px;margin-right:15px;vertical-align:middle}.status{background:#eaf2e5;color:#6b8b55;padding:5px 9px;border-radius:5px;font-size:10px}.row{cursor:pointer}.row:hover{background:#f2f6ee}footer{display:flex;justify-content:space-between;padding:25px 0;font-size:11px;color:#a0a899}dialog{border:1px solid #dce4d5;border-radius:16px;width:min(750px,90vw);padding:30px;color:#294735}dialog::backdrop{background:#1a312655;backdrop-filter:blur(3px)}textarea{width:100%;height:280px;border:1px solid #dfe6d8;border-radius:8px;padding:20px;line-height:2;font:14px sans-serif;margin:15px 0;color:#435741}.dialoghead{display:flex;justify-content:space-between;align-items:center}.toast{position:fixed;bottom:25px;left:50%;background:#2e503d;color:white;padding:13px 24px;border-radius:8px;display:none}@media(max-width:900px){aside{width:180px}main{margin-left:180px;padding:0 22px}.hero{grid-template-columns:1fr}.settings{display:none}td:nth-child(3),th:nth-child(3){display:none}.pill{display:none}}@media(max-width:600px){aside{display:none}main{margin:0;padding:0 18px}.tools input{width:140px}.benefits{gap:12px}td:nth-child(4),th:nth-child(4){display:none}.upload{padding:20px;margin:12px}h1{font-size:24px}}#segments{max-height:330px;overflow:auto;margin:15px 0}.segment{display:inline;cursor:pointer;border-radius:4px;padding:3px 0;color:#344e3b;line-height:2.4;white-space:pre-wrap}.segment:hover{background:#eef3e8}#segments{padding:20px;border:1px solid #dfe6d8;border-radius:8px;background:white}.segment.active{background:#e0ecd6}.segment time{font-size:12px;color:#7b926b;white-space:nowrap}.segment span{flex:1}[hidden]{display:none!important}body{background:#e9ebed;color:#212426}aside{width:154px;background:#e9ebed;border:0;padding:28px 10px}.logo{font-size:18px;letter-spacing:0}.nav{margin-top:18px}.nav button{color:#24272a;padding:11px}.nav button.active{background:#d9dbdd;color:#171819}main{margin:12px 12px 12px 154px;padding:48px max(24px,calc((100vw - 1002px)/2)) 40px;max-width:none;min-height:calc(100vh - 24px);background:#f4f5f6;border-radius:16px}.welcome{display:flex;gap:15px;align-items:center;margin-bottom:30px}.welcome p{margin:3px 0;color:#62666b}.cover{display:grid;place-items:center;width:99px;height:75px;border-radius:19px;background:linear-gradient(135deg,#fff,#dce7ff,#f1e8ff);font-size:34px;color:#8387a3;box-shadow:0 6px 20px #273b6110}.welcome .iconbutton{margin-left:auto}.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:29px}.actions button{height:64px;border:1px solid #dcdde0;border-radius:20px;background:#e9eaec;text-align:left;padding:0 15px;font-weight:600;display:flex;align-items:center;justify-content:space-between}.actions button:first-child{background:#292d35;color:white}.actions i,#drop i{font-style:normal;background:linear-gradient(135deg,#225bff,#36a7ff);color:white;padding:7px;border-radius:8px}.sectionhead{margin-bottom:12px}.sectionhead h2{font-size:14px;color:#888e94}.search{border-color:#e0e2e6}.filecard{background:#fff;border:0;border-radius:20px;min-height:92px;margin:0 0 8px;display:block;width:100%;text-align:left;padding:20px 24px;color:#202124}.filecard strong{display:block;font-size:16px}.filecard small,.queueitem small{display:block;margin-top:8px;color:#979ba1}.primary{background:#2160ff;border-radius:4px}.primary:disabled{opacity:.45;cursor:default}.secondary{border-color:#d6dbe4;color:#50565e;border-radius:4px}.iconbutton{border:0;background:none;color:#50555b;font-size:21px;padding:4px 8px}.toast{background:#252a32;z-index:99}dialog::backdrop{background:#171b2070;backdrop-filter:none}#importer{width:min(927px,94vw);max-height:92vh;padding:0;border:0;border-radius:8px;box-shadow:0 12px 46px #10151d35;color:#24272b}.importhead{padding:26px 30px 12px;display:flex;justify-content:space-between;align-items:center;font-size:20px}.importbody{display:grid;grid-template-columns:1.13fr 1fr;gap:30px;padding:0 20px 24px 32px}.importbody#historyPane{display:block;padding-right:20px}#drop{height:385px;width:100%;background:#eff8ff;border:1px dashed #2467ff;border-radius:6px;display:flex;flex-direction:column;gap:16px;align-items:center;justify-content:center;font-size:17px;font-weight:650;color:#24272b}#drop b{color:#2160ff}#drop i{font-size:24px;padding:7px 12px}#drop.compact{height:68px;flex-direction:row}#drop.drag{background:#e0edff}#queue,#importHistory{height:307px;margin-top:10px;background:#f6f7f9;border:1px solid #c1c3c7;border-radius:6px;padding:10px;overflow:auto}#importHistory{height:385px;margin:0;background:#f3f6fc}.queueitem{display:flex;align-items:center;gap:10px;background:#fff;margin-bottom:10px;border-radius:6px;padding:12px 10px}.queueitem div{flex:1;min-width:0}.queueitem strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.queueitem small{margin-top:3px}.queueitem i{background:#e8edf0;padding:5px 7px;font-style:normal;border-radius:4px}.queueitem button{color:#2160ff;border-color:#2160ff;padding:7px 10px}.options strong{display:block;margin:6px 0 13px;font-size:16px}.options strong:not(:first-child){margin-top:22px}.languages{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.languages button,.languages select{height:34px;padding:0 4px;border:1px solid #c7c8ca;border-radius:6px;background:#fff;color:#202124}.languages button.chosen{color:#2160ff;border-color:#2160ff;background:#f5f8ff}.options label{display:flex;justify-content:space-between;align-items:center}.options label select{width:auto;border:0;color:#222;padding:5px}.options small{display:block;margin-top:14px}.options summary{cursor:pointer;margin:8px 0}.importfoot{position:relative;display:flex;justify-content:center;gap:12px;padding:23px 30px;border-top:1px solid #eee}.importfoot span{position:absolute;left:30px;top:33px}.importfoot button{width:128px}#editor{margin:auto;width:min(1050px,96vw);height:96vh;max-height:96vh;background:#dfe1e4;padding:8px;border:0;border-radius:20px;color:#202124}.notebar,.notecard{background:#fff;border-radius:18px;padding:16px 24px}.notebar{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:19px;background:#f7f6f4}.notebar span{color:#ffba24;font-size:12px}.notecard{height:calc(100% - 70px);display:flex;flex-direction:column;min-height:0}.notetitle{display:flex;align-items:center;gap:10px}.notetitle h2{margin:8px 0}.notetitle h2:before{content:'●';font-size:12px;color:#17c86e;margin-right:10px}#segments{flex:1;max-height:none;border:0;padding:5px 0;margin:5px 0;white-space:pre-wrap}.segment{display:block;position:relative;padding:27px 8px 12px;line-height:inherit}.segment:before{content:attr(title);position:absolute;left:8px;top:5px;color:#9da2aa;font-size:12px}.segment.active{background:#eaf1ff}.noteplayer{padding-top:12px}.noteplayer audio{width:100%}.noteedit{margin-top:8px;color:#626970}.noteedit textarea{height:100px}.notecard p{font-size:12px;margin:4px 0}@media(max-width:780px){main{margin:10px 10px 10px 112px;padding:24px 16px}aside{width:112px}.actions{grid-template-columns:repeat(2,1fr)}.importbody{grid-template-columns:1fr;padding:0 16px 15px;gap:12px}#drop{height:135px}#queue{height:120px}.importhead{padding:16px}.importfoot span{position:static;align-self:center}.importfoot{padding:12px 8px}}@media(max-width:520px){aside{display:none}main{margin:0;padding:20px 14px}.notecard,.notebar{padding:10px 13px}.sectionhead input{width:145px}}:root{color-scheme:dark;--mint:linear-gradient(105deg,#dcff73,#76f8ad)}body{background:#030304;color:#fff}.top{height:72px;background:#030303;padding:0 26px;display:flex;gap:20px;align-items:center;border-bottom:1px solid #ffffff25;color:#fff}.top button,.recordHead button{background:transparent;color:#fff;border:0;font-weight:600}
+.top button{height:100%;padding:0;font-size:16px;line-height:24px;font-weight:400;white-space:nowrap}
+.top button:not(.topright):is(:hover,:focus-visible),.dropHero .recordLink:is(:hover,:focus-visible){background:#e1ebcf;background-clip:border-box;color:#2d4921;filter:none}
+.top .productNav{display:flex;align-items:center;gap:8px;min-width:80px}
+.productNav:is(:hover,:focus-visible) svg{color:#9ef9a1}.brand{text-decoration:none;color:#a3ff92;font-size:22px;white-space:nowrap}.top .topright{margin-left:auto;min-width:110px;height:40px;padding:8px 15px;font-weight:500}
+@media(min-width:1536px){.top{gap:48px}}.mint,.split{background:var(--mint)!important;color:#18251d!important;border:0;border-radius:999px;font-weight:700}.large{padding:17px 30px;font-size:20px}.round{width:64px;height:64px;font-size:24px}#landing{margin:0;padding:clamp(50px,7vw,98px) 24px 100px;background:radial-gradient(ellipse at 50% 0%,#020205 23%,transparent 56%),radial-gradient(ellipse at 22% 30%,#24308e 0%,transparent 49%),radial-gradient(ellipse at 73% 33%,#203f75 0%,transparent 49%),radial-gradient(ellipse at 14% 69%,#280d44,transparent 48%),radial-gradient(ellipse at 86% 68%,#230e52,transparent 55%),#060914;min-height:calc(100vh - 72px);border-radius:0}.heroCopy{text-align:center;margin:0 auto clamp(42px,5vw,72px)}.heroCopy h1{font-weight:850;font-size:clamp(34px,4.4vw,58px);letter-spacing:0;margin:0}.heroCopy em,.darkModal h2,#progressNumber{font-style:normal;background:var(--mint);background-clip:text;color:transparent}.heroCopy p{color:#d9daea;font-size:clamp(15px,1.65vw,24px);margin:30px auto 0}.glass{max-width:1660px;width:min(100%,76vw);margin:auto;padding:30px;background:#6878c56a;box-shadow:0 30px 120px #456a7740;border-radius:16px}.switch{display:flex;width:min(424px,100%);margin:0 auto 30px;background:#ffffff24;border-radius:999px}.switch button{width:50%;height:52px;background:transparent;border:0;border-radius:999px;color:#e4e8f5;font-weight:650}.switch .selected{background:var(--mint);color:#203129}.dropHero{position:relative;display:grid;place-items:center;text-align:center;min-height:clamp(360px,38vw,494px);border:1px dashed #bec7e89c;border-radius:8px;padding:34px 16px}.recordLink{position:absolute;right:16px;top:13px;background:transparent;border:0;color:#d2d7e9;text-decoration:underline}.folderArt{display:grid;place-items:center;margin:0 auto 25px;width:49px;height:55px;color:#bcff83;font-size:26px;border:2px solid #b9fb85;border-radius:10px;background:#9dba604f;transform:rotate(-15deg);box-shadow:6px 6px 0 #161a2c88}.dropHero p{color:#fff;margin:0 0 32px;font-size:16px;font-weight:600}.split{display:inline-flex;border-radius:12px;overflow:hidden}.split button{border:0;background:none;color:#1d3027;font-size:21px;padding:17px 30px;font-weight:750}.split button+button{border-left:1px solid #1d3027;padding-inline:16px}.formats,.limit{color:#bdc5dc}.formats{max-width:710px;margin:38px auto 0;line-height:1.6;font-size:14px;overflow-wrap:anywhere}
+.formats strong{display:block;margin-top:8px;color:#e4e8f5;font-weight:500}#records{padding:26px;min-height:90vh}.recordHead{display:flex;justify-content:space-between;margin-bottom:28px}.search{background:#1e1e20;color:#fff;border-color:#4f5054}.filecard{background:#1c1c21;color:#fff;border-radius:16px;max-width:480px}.filecard p{color:#f3f3f5;display:-webkit-box;-webkit-line-clamp:9;-webkit-box-orient:vertical;overflow:hidden}.filecard small{color:#a8a8ac}#rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:18px}.darkModal{background:#343335;color:white;border:0;border-radius:14px;padding:44px 42px;width:min(720px,92vw)}.darkModal h2{text-align:center;margin:0 0 24px}.darkModal p{color:#f5f5f5}.modalActions{display:flex;justify-content:center;gap:18px;margin-top:32px}.modalActions button,#recControls button{background:#ffffff28;border:0;border-radius:999px;color:white;padding:10px 23px}.progressBox{text-align:center;width:min(510px,92vw)}#progressNumber{font-size:48px;font-weight:800;margin:0 auto 22px}#progressSteps{margin-top:14px;color:#b8bdc9}#timer{font-size:52px;font-weight:800;margin-bottom:14px;font-variant-numeric:tabular-nums}#wave{display:flex;justify-content:center;align-items:center;gap:3px;height:52px;margin:22px 0 28px}#wave i{width:3px;background:#e3e9f9;border-radius:2px;opacity:.5}#wave.live i{animation:pulse .7s alternate infinite ease-in-out}#wave i:nth-child(3n){animation-delay:.25s}@keyframes pulse{from{transform:scaleY(.55)}to{transform:scaleY(1.15)}}#recControls{display:flex;justify-content:center;align-items:center;gap:16px}#recControls .large{padding:16px 28px}#saveRecording{width:min(500px,92vw)}#editor{width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;background:#030303;color:white;border-radius:0;padding:0 20px 16px}.notebar{background:#030303;color:white;border-radius:0;border-bottom:1px solid #303034;padding:12px 0;margin-bottom:16px}.notebar span{color:#fff;font-size:16px}.notecard{background:#1c1c21;color:white;border-radius:12px;height:calc(100% - 69px)}.notetitle h2{font-size:17px;color:#b9ff91}.notetitle h2:before{display:none}.iconbutton{color:#e2e5ec}#segments{background:transparent;color:white}.segment{color:#fff}.segment:hover,.segment.active{background:#b6fd8026}.notecard p,.noteedit{color:#b9bdc7}.noteplayer{border-top:1px solid #ffffff20}#importer{background:#292a35;color:white}#importer .options small{color:#bfc1ce}#importer #drop,#importer #queue,#importer #importHistory{background:#1e2030;color:white;border-color:#8896bb}#importer .queueitem{background:#33364a;color:white}#importer .secondary,#importer select,#importer .languages button{background:#303344;color:white}#importer .primary{background:var(--mint);color:#142219}@media(max-width:780px){.top{gap:12px;padding:0 12px}.top button:nth-of-type(2),.top button:nth-of-type(3){display:none}
+.top .productNav{min-width:0}
+.top button{font-size:14px}
+.top .topright{min-width:0;padding:8px 12px}.glass{width:100%;padding:16px}.heroCopy p{margin-top:16px}.formats{margin-top:30px}#landing{padding-inline:14px}.dropHero{min-height:370px}}
+@media(max-width:380px){.top{gap:8px}.brand{font-size:18px}.top button:nth-of-type(4){display:none}}#editToggle,#editActions{margin-left:auto}#editActions button{padding:8px 17px}#editActions .secondary{background:#292a30;color:#fff;border-color:#51515b}#segments .editPart{font:inherit;display:block;width:100%;min-height:62px;margin:0 0 12px;padding:12px;color:#fff;background:#23242b;border:1px solid #606168;resize:vertical;overflow:hidden}#segments .editPart:focus{outline:1px solid #adf78e}#noteTools{margin-left:auto;display:flex;align-items:center;gap:6px}#noteTools .iconbutton,.notebar>div>.iconbutton,.summaryCard header .iconbutton{display:grid;place-items:center;width:34px;height:34px;padding:6px;border-radius:50%}#editor .iconbutton:hover{background:#ffffff18}.noteToolPanel{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap;align-items:center}.noteToolPanel input,.noteToolPanel select{width:auto;background:#25262e;color:white;border:1px solid #555762;border-radius:5px;padding:8px}.noteToolPanel button{padding:8px 12px}#translationResult{white-space:pre-wrap;overflow:auto;max-height:35%;padding:14px;background:#242830;border-radius:8px;color:#d7f4cf;line-height:1.7}#editor .iconbutton svg{display:block;width:22px;height:22px;stroke-linecap:round;stroke-linejoin:round}.notebar>div{display:flex;gap:6px;align-items:center}.noteGrid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:18px;height:calc(100% - 69px);min-height:0}.noteGrid .notecard{height:100%;min-width:0}.summaryCard{background:#1c1c21;border-radius:12px;padding:16px 24px;min-height:0;display:flex;flex-direction:column}.summaryCard header{height:auto;min-height:42px;border:0;color:white;display:flex;align-items:center;justify-content:space-between}.summaryCard h2{margin:0}.summaryCard header>div{display:flex;align-items:center}.summaryCard footer{color:#9799a2;padding:12px 0 0;display:block}.summaryEmpty{text-align:center;padding:34px 12px}.summaryEmpty p{color:#aeb4be}.summaryEmpty button{padding:10px 20px}#summaryBody{flex:1;overflow:auto;margin-top:12px}#summaryBody article{background:#f7f8fb;color:#202638;border-radius:12px;padding:18px 20px;overflow-wrap:anywhere}#summaryBody h3{border-left:4px solid #75bc8e;padding-left:10px;margin:16px 0 8px}#segments,#summaryBody{font-size:16px;line-height:1.75}
+#summaryBody p{white-space:pre-wrap;color:inherit;line-height:inherit}@media(max-width:760px){.noteGrid{grid-template-columns:1fr;height:auto}.noteGrid .notecard{height:65dvh}.summaryCard{min-height:300px;max-height:75dvh}}
+.filecard{position:relative;display:flex;flex-direction:column;margin:0;border:1px solid transparent;transition:background-color .15s,border-color .15s}
+.filecard:is(:hover,:focus-within){background:#25262d;border-color:#ffffff26}
+.filecard>header{display:flex;align-items:center;justify-content:space-between;gap:8px;height:auto;border:0;color:inherit}
+.fileTitle{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;background:none;border:0;padding:0;color:inherit;font-size:16px;font-weight:650}
+.fileTitle:hover{filter:none}
+.fileTitle::after{content:"";position:absolute;inset:0;border-radius:inherit}
+.fileActions{display:flex;gap:2px;position:relative;z-index:1}
+.fileActions .iconbutton,.noteFilename .iconbutton{width:32px;height:32px;padding:0;border-radius:50%;display:grid;place-items:center;flex-shrink:0}
+.fileActions .iconbutton:is(:hover,:focus-visible),.noteFilename .iconbutton:is(:hover,:focus-visible){background:#ffffff18;color:#c4ff9c}
+.fileActions .iconbutton:disabled{opacity:.4;cursor:default}
+.filecard>footer{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;padding:12px 0 0;border-top:1px solid #ffffff14;color:#b9bdc7;font-size:12px}
+.filecard time{white-space:nowrap;font-variant-numeric:tabular-nums}
+.notebar .noteIdentity{min-width:0}
+.notebar>div:last-child{flex-shrink:0}
+.noteFilename{display:flex;align-items:center;gap:4px;min-width:0}
+#filename{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px}
+@media(hover:hover){
+  .hoverActions{opacity:0;transition:opacity .15s}
+  .filecard:is(:hover,:focus-within) .hoverActions,.noteFilename:is(:hover,:focus-within) .hoverActions{opacity:1}
+}
+.recordDialog{width:min(440px,92vw);padding:24px}
+.recordDialog h2{margin-bottom:16px}
+.recordDialog input{width:100%;border:1px solid #686970;border-radius:8px;background:#23242a;color:#fff;padding:10px 12px}
+.recordDialog label{display:block;margin-bottom:8px}
+.recordDialog .modalActions{justify-content:flex-end;margin-top:20px}
+.recordDialog #exportName{overflow-wrap:anywhere;margin:0 0 14px}
+.exportOptions{display:grid;gap:8px}
+.exportOptions button{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;border:1px solid #ffffff25;border-radius:8px;background:#24252c;color:#fff;padding:10px 12px;text-align:left}
+.exportOptions button:is(:hover,:focus-visible):enabled{background:#303238;border-color:#a1f894}
+.exportOptions button:disabled{color:#a8aab0;cursor:default}
+.exportOptions small{color:#bdc0cc;font-size:12px}
+@media(max-width:520px){.filecard{padding:14px 16px}.recordDialog{padding:20px}.notebar{gap:6px}.notebar>div{gap:2px}}
+
+#heroDrop{grid-template-columns:minmax(0,1fr)}
+#recPane{width:100%;min-width:0}
+#recPane #wave{gap:clamp(1px,.5vw,3px)}
+#meetingCaptions{width:min(680px,100%);height:clamp(180px,28vh,238px);margin:14px auto;display:flex;flex-direction:column;text-align:left;border:1px solid #ffffff25;background:#131926;border-radius:14px;overflow:hidden}
+#captionStatus{display:block;flex:none;color:#b3fa9c;background:#ffffff06;font-size:12px;line-height:1.4;padding:9px 14px;border-bottom:1px solid #ffffff12}
+#captionLog{display:flex;flex-direction:column;flex:1;min-height:0;overflow-y:auto;overflow-anchor:none;scrollbar-gutter:stable;font-size:clamp(16px,2vw,19px);line-height:1.55;overflow-wrap:anywhere;padding:10px 14px 12px}
+.captionLine{flex:none;color:#f5f7fb}
+.captionLine:first-child{margin-top:auto}
+.captionLine+.captionLine{margin-top:6px}
+.captionLine[data-final="false"]{color:#dbe8f3}
+.captionLine[data-final="false"]::after{content:'';display:inline-block;width:2px;height:.9em;margin-left:4px;vertical-align:-.06em;background:#b3fa9c;border-radius:1px}
+.speakerToggle{display:inline-flex;align-items:center;gap:6px;color:#e4e8f5;font-size:14px;margin:6px 0 10px}
+.segmentSpeaker{color:#bbf4a3;font-size:.85em;margin-right:6px}
+.versionStatus{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}.versionStatus #polishNotice{margin:0}.versionStatus button,.subtleRetry{width:auto!important;background:transparent!important;color:#bddc9b!important;border:1px solid #bddc9b40!important;border-radius:7px!important;font-size:12px!important;font-weight:400!important;padding:5px 10px!important;white-space:nowrap}.versionBar{display:flex;gap:4px;background:#111215;padding:4px;border:1px solid #ffffff15;border-radius:12px;margin:0 0 12px;width:fit-content;max-width:100%}.versionBar button{background:transparent;color:#b5b8c0;border:0;border-radius:8px;font-size:13px;line-height:1.4;padding:10px 14px;white-space:nowrap}.versionBar button[aria-pressed="true"]{background:#c8ee9c;color:#18231a;font-weight:650}.versionBar button:hover:not([aria-pressed="true"]){background:#ffffff0d;color:#fff}.versionBar button:disabled{opacity:.5;cursor:default}#polishNotice{font-size:12px;line-height:1.6;min-height:20px;color:#a4ab9c;margin:0 0 12px}.autoVersions{padding-top:14px;border-top:1px solid #ffffff18;margin-top:16px}.autoVersions strong{font-size:14px}.autoVersions p{font-size:13px!important;color:#aeb5a9;line-height:1.8}.exportVersionLabel{display:flex;align-items:center;gap:14px;margin:18px 0 0}.exportVersionLabel select{flex:1;min-width:0;background:#24262a;color:#f5f5f5;border:1px solid #555b50;border-radius:10px;padding:10px;font:inherit}#exportVersionHint{font-size:12px;color:#b9c0b2;margin:8px 0 18px}@media(max-width:560px){.versionBar{width:100%}.versionBar button{flex:1;padding:10px 6px;font-size:12px}}
+</style><style>
+.guestInfo{font-size:12px;line-height:1.7;color:#6c7661;margin-top:18px;text-align:center}.guestInfo p{margin:5px 0}.polishControl{display:flex;flex-direction:column;gap:10px;margin-top:20px}.polishControl select{padding:10px;border-radius:8px;border:1px solid #62685a;background:#292d25;color:#fff}.options p{font-size:12px;line-height:1.8;color:#8b9283}#polishNotice{font-size:12px;color:#b9c4af;line-height:1.6}#originalVersionWrap{font-size:13px;line-height:2}#retryRecognition{padding:9px 14px;margin:8px 0 14px} 
+[hidden]{display:none!important}
+:root{--mint:#c6ef84;--paper:#f6f4ed;--ink:#20231f}
+body{background:var(--paper);color:var(--ink);font-family:Inter,"PingFang SC","Microsoft YaHei",sans-serif}
+body::before{display:none}
+.top{height:96px;background:var(--paper);border-bottom:1px solid #20231f16;padding:0 max(24px,calc((100vw - 1240px)/2));gap:42px;color:var(--ink)}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:800;font-size:24px;letter-spacing:-.8px}
+.brand img{object-fit:contain}.brand small{display:block;font-size:11px;font-weight:500;letter-spacing:2px;margin-top:2px}
+.top nav{display:flex;gap:32px;margin-left:auto}.top button{color:var(--ink);font-size:14px}.top .topright{margin-left:0;border-radius:12px;padding:10px 20px}
+#landing{background:var(--paper);padding:70px max(24px,calc((100vw - 1240px)/2)) 36px;display:grid;grid-template-columns:1fr 1.1fr;gap:56px 64px;min-height:calc(100vh - 96px)}
+.heroCopy{text-align:left;margin:24px 0 0;align-self:center}.heroEyebrow{font-size:14px;letter-spacing:2px;color:#687060;margin-bottom:28px}
+.heroCopy h1{font-size:clamp(48px,5.5vw,76px);line-height:1.18;letter-spacing:-3px;font-weight:800}.heroCopy h1 em{background:none;color:var(--ink);box-shadow:inset 0 -.19em #c6ef84}
+.heroCopy p{font-size:15px;line-height:1.9;color:#6b7066;margin:22px 0 0}.heroCopy .english{font-size:22px;color:#30372b;letter-spacing:-.5px;margin-top:30px}
+.glass{width:100%;max-width:none;margin:0;padding:26px;background:#fffefa;border:1px solid #dddcd4;border-radius:24px;box-shadow:0 12px 48px #20231f07;align-self:center}
+.switch{display:flex;justify-content:space-between;align-items:center;margin:0 0 20px;padding:0}.switch strong{font-size:15px}.switch span{font-size:12px;color:#808577}
+.dropHero{min-height:360px;padding:34px 20px;border:1px dashed #b9c5ab;border-radius:16px;background:#f4f7ee;text-align:center}
+.folderArt{width:64px;height:64px;margin:0 auto 25px;display:grid;place-items:center;font-size:30px;background:#e4edd8;color:#405a2e;border-radius:18px;transform:none;box-shadow:none;border:0}
+.dropHero h2{font-size:20px;font-weight:650;margin:0}.dropHero p{font-size:13px;color:#71776a;margin:14px 0 25px}
+.split{display:inline-flex;border-radius:12px!important;overflow:hidden}.split button{padding:14px 22px;color:#20231f;font-size:14px;font-weight:650}.split button+button{padding:14px;border-left:1px solid #20231f20}
+.formats{margin:26px auto 0;max-width:380px;color:#818776;font-size:11px;line-height:1.8}.formats summary{cursor:pointer}.formats details span{display:block;margin-top:10px}.formats strong{color:#737c69;font-size:11px;margin-top:8px}
+.benefits{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:40px;padding-top:32px;border-top:1px solid #dedfd5}
+.benefits article>span{display:inline-grid;place-items:center;width:32px;height:32px;background:#e6e9db;border-radius:10px;font-size:20px}.benefits h3{color:#30392b;font-size:15px;margin:15px 0 8px}.benefits p{font-size:13px;line-height:1.8;color:#757b6d;margin:0}
+#records{max-width:1290px;margin:auto;padding:36px 24px;min-height:calc(100vh - 96px)}.recordHead{gap:20px}.search{background:#fffefa;color:#20231f;border:1px solid #d6dbcc;border-radius:12px;padding:12px 16px}
+.filecard{background:#fffefa;color:#20231f;border:1px solid #dfe2d7;box-shadow:none}.filecard:is(:hover,:focus-within){background:#f0f4e8;border-color:#c0d0a6}.filecard p{color:#4f5946}.filecard small,.filecard footer{color:#747e69}.filecard>footer{border-color:#dce1d4}
+.fileActions .iconbutton{color:#5d6d50}.fileActions .iconbutton:hover{background:#dce7cc}
+dialog{border:1px solid #3c4038}button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid #627c39;outline-offset:4px}
+#rows:empty::after{content:"还没有记录。上传第一份音视频，让搭子帮你整理。";display:block;grid-column:1/-1;text-align:center;padding:100px 20px;color:#6b7560;line-height:1.8}
+@media(max-width:900px){.top{padding:0 24px;gap:20px}.top nav{gap:18px}#landing{grid-template-columns:1fr;gap:36px;padding-top:36px}.heroCopy{text-align:center;margin:0}.heroCopy h1 br{display:none}.heroCopy h1{font-size:46px;letter-spacing:-1px}.heroCopy .english{margin-top:18px}.heroEyebrow{margin-bottom:18px}.glass{max-width:650px;justify-self:center}.benefits{gap:24px}}
+@media(max-width:560px){.top{height:80px;padding:0 18px}.brand{font-size:21px}.brand img{width:36px;height:36px}.top{gap:12px}.top nav{display:flex;margin-left:auto}.top nav button:first-child{display:none}.top .topright{margin-left:0;min-width:auto;padding:8px 14px}#landing{padding:32px 18px}.heroCopy h1{font-size:38px}.heroCopy h1 br{display:block}.heroCopy .english{font-size:19px}.heroCopy p{font-size:13px}.glass{padding:18px;border-radius:20px}.dropHero{padding:28px 12px;min-height:330px}.dropHero h2{font-size:18px}.switch span{display:none}.benefits{grid-template-columns:1fr;gap:26px}.benefits article{padding-left:48px;position:relative}.benefits article>span{position:absolute;left:0;top:0}.benefits h3{margin-top:0}}
+/* Light surfaces use dark text for normal, hover and focus states. */
+.top nav{align-items:center;gap:12px}.top nav button{height:42px;padding:9px 14px;border-radius:9px;transition:background .15s,color .15s}.top nav button[aria-current="page"]{background:#e8eedb;color:#354b29;font-weight:600}.top nav button:is(:hover,:focus-visible){background:#dce8c6;background-clip:border-box;color:#263f1d;filter:none}
+.recordHead .search::placeholder{color:#63705c;opacity:1}.recordHead .search:focus{border-color:#758b5b;outline:2px solid #758b5b33;outline-offset:2px}.recordHead .recordBack{display:inline-flex;align-items:center;gap:6px;align-self:center;min-height:42px;padding:9px 14px;border:1px solid #c9d1bc;border-radius:10px;background:#fffefa;color:#34452b;font-size:14px;font-weight:600;filter:none}.recordHead .recordBack:is(:hover,:focus-visible){background:#dce8c6;color:#263f1d;border-color:#819666;filter:none}
+.filecard:is(:hover,:focus-within){background:#e7efd9;border-color:#829967;box-shadow:0 3px 14px #273d1810}.filecard:is(:hover,:focus-within) .fileTitle{color:#29431e}.filecard small,.filecard footer{color:#5c684f}.fileActions .iconbutton{color:#435a32}.fileActions .iconbutton:is(:hover,:focus-visible){background:#d0e1b8;color:#263d1c}.brand small,.guestInfo{color:#616d54}.formats{color:#626e56}.formats strong{color:#59664d}
+.transcriptPlaceholder{padding:18px 0;max-width:640px}.transcriptPlaceholder i{display:block;height:12px;border-radius:6px;background:#ffffff0c;margin-bottom:17px;width:88%}.transcriptPlaceholder i:nth-child(2){width:97%}.transcriptPlaceholder i:nth-child(3){width:64%}
+
+.heroIntro strong{font-weight:600;color:#3c4b31}.heroBadges{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0;padding:0}.heroBadges li{font-size:12px;line-height:1.5;color:#485b38;background:#eaf0df;border:1px solid #dce5ce;border-radius:999px;padding:5px 10px}.heroBadges li::before{content:"✓";margin-right:5px;color:#4d6a34}@media(max-width:900px){.heroBadges{justify-content:center}}
+#heroDrop{cursor:pointer}#heroDrop:is(:hover,:focus-visible){border-color:#819b62}#heroDrop details{cursor:auto}#heroDrop summary{cursor:pointer}#importer .options .speakerToggle{display:flex;justify-content:flex-start;align-items:center;gap:8px;width:fit-content;cursor:pointer}#importer .options .speakerToggle input{width:16px;min-width:16px;height:16px;flex:0 0 16px;margin:0;accent-color:#b8e27e;cursor:pointer}
+.recognitionSettings{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:0 0 16px;font-size:12px;color:#c4ccbd}.recognitionSettings label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}.recognitionSettings input{margin:0;accent-color:#b8e27e}.recognitionSettings button{width:auto;background:#30372a;border:1px solid #69775a;color:#d1e9b9;border-radius:8px;padding:6px 10px;font-size:12px}.recognitionSettings span{color:#a6b09d}
+#segments mark{background:#d4ec9e;color:#1b2818;border-radius:3px;padding:0 2px}.noteToolPanel #findCount{font-size:12px;color:#bdcaad;white-space:nowrap}.noteToolPanel{flex-wrap:wrap}
+
+#segments,#summaryBody{position:relative}#summaryBody{min-height:260px}.workingMask{position:absolute;inset:0;min-height:220px;display:grid;place-items:center;padding:20px;background:#1c1c21bc;backdrop-filter:blur(3px);z-index:3;border-radius:12px}.workingCard{max-width:290px;text-align:center;padding:24px 20px;border:1px solid #a9c78735;border-radius:18px;background:#25282be8;box-shadow:0 12px 35px #0002}.workingIcon{display:block;font-size:28px;margin-bottom:12px}.workingCard strong{display:block;font-size:16px;color:#d7edbd}.workingCard p{font-size:13px!important;line-height:1.8!important;color:#b8c1b0!important;margin:10px 0 0!important}.workingDots{display:block;letter-spacing:4px;font-size:9px;color:#c4e59c;margin-top:14px;animation:lazyPulse 1.6s ease-in-out infinite}@keyframes lazyPulse{50%{opacity:.3}}@media(prefers-reduced-motion:reduce){.workingDots{animation:none}}
+.summaryCard .summaryPaper{background:#f6f7fa;color:#263022;border-radius:14px;padding:22px;font-size:14px;line-height:1.8}.summaryCard .summarySection{margin:0 0 22px;padding:0 0 18px;border-bottom:1px solid #dfe6d7}.summaryCard .summarySection:last-child{margin-bottom:0;padding-bottom:0;border-bottom:0}.summaryCard .summarySection h3{font-size:18px;line-height:1.4;color:#253021;border-left:4px solid #84b58b;padding-left:11px;margin:0 0 15px}.summaryCard .summaryGroup{background:#fff;border:1px solid #e2e7dd;border-radius:10px;padding:14px;margin:12px 0}.summaryCard .summaryGroup h4{font-size:15px;color:#2c3e24;margin:0 0 8px}.summaryCard .summaryPaper .summaryPoint{font-size:14px;line-height:1.85;color:#3c4536;margin:9px 0}.summaryCard .summaryPaper ul,.summaryCard .summaryPaper li{list-style:none}
+
+#importer .queueitem .queueMediaIcon{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;border-radius:12px;background:#d5edb7;color:#344d26;border:1px solid #b3d58d;font-style:normal}#importer .queueitem .queueFileName{display:block;width:100%;text-align:left;background:none;border:0;padding:0;color:#f2f5ed;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}#importer .queueitem .queueFileName:hover{color:#cfeca8}.queueRenameHint{font-size:14px;color:#b7d894}#importer .queueitem>div{min-width:0;flex:1}
+/* Fit the default desktop home view to laptop-height browser windows. */
+@media(min-width:901px){
+  .top{height:80px}
+  #landing{min-height:calc(100svh - 80px);padding:clamp(20px,3vh,36px) max(24px,calc((100vw - 1240px)/2)) 20px;gap:24px 48px;grid-template-rows:minmax(min-content,1fr) auto;align-content:center}
+  .heroCopy{margin:0}.heroEyebrow{margin-bottom:20px}.heroCopy h1{font-size:clamp(46px,4.5vw,64px);line-height:1.16;letter-spacing:-2px}.heroCopy .english{font-size:21px;margin-top:20px}.heroCopy p{margin-top:16px}
+  .glass{padding:20px;border-radius:20px}.switch{width:100%;margin-bottom:16px}.switch strong{font-size:14px}.switch span{color:#626e56}
+  .dropHero{min-height:clamp(240px,34vh,320px);padding:22px 18px}.folderArt{width:52px;height:52px;margin-bottom:16px;font-size:27px;border-radius:15px}.dropHero h2{font-size:19px}.dropHero p{margin:10px 0 18px}
+  .split button{padding:12px 20px}.split button+button{padding:12px 14px}.formats{margin-top:18px;font-size:12px;line-height:1.65}.formats strong{font-size:12px;margin-top:6px}
+  .guestInfo{margin-top:12px;font-size:12px;line-height:1.5}.guestInfo p{margin:4px 0}
+  .benefits{margin:0;padding-top:18px;gap:28px;align-items:start}.benefits article{display:grid;grid-template-columns:32px 1fr;column-gap:12px;align-content:start}.benefits article>span{grid-column:1;grid-row:1/3}.benefits h3{grid-column:2;margin:0;font-size:14px}.benefits p{grid-column:2;margin:4px 0 0;font-size:12px;line-height:1.65;color:#626e56}
+  #records{min-height:calc(100svh - 80px)}
+}
+@media(min-width:901px) and (max-height:760px){
+  .top{height:68px}.brand{font-size:22px}.brand img{width:36px;height:36px}
+  #landing{min-height:calc(100svh - 68px);padding-top:16px;padding-bottom:16px;row-gap:16px}
+  .heroEyebrow{margin-bottom:16px}.heroCopy h1{font-size:clamp(44px,4.2vw,58px)}.heroCopy .english{font-size:20px;margin-top:16px}.heroCopy p{margin-top:12px;font-size:14px}
+  .glass{padding:16px}.switch{margin-bottom:12px}.dropHero{min-height:220px;padding:16px}.folderArt{width:40px;height:40px;font-size:24px;margin-bottom:12px;border-radius:12px}.dropHero h2{font-size:18px}.dropHero p{margin:8px 0 14px}.split button{padding:11px 18px}.split button+button{padding:11px 13px}.formats{margin-top:12px}.guestInfo{margin-top:10px}.guestInfo p{margin:3px 0}.benefits{padding-top:14px}
+  #records{min-height:calc(100svh - 68px)}
+}
+
+/* Voice-to-document brand hero. */
+.heroBrand{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:750;color:#34472a;letter-spacing:1px;margin-bottom:18px}.heroBrand span{font-size:12px;letter-spacing:1.5px;color:#637157;font-weight:500}.heroCopy h1 em{position:relative;box-shadow:none;isolation:isolate}.heroCopy h1 em:after{content:"";position:absolute;left:0;right:-5px;bottom:.04em;height:.22em;background:#c6ef84;z-index:-1;transform:rotate(-1deg)}.heroCopy .heroEyebrow{font-size:12px;letter-spacing:2px;margin:0 0 10px}.heroCopy .heroIntro{font-size:15px;line-height:1.75;max-width:490px;margin-top:14px;color:#536149}.heroCopy .english{margin-top:18px}.heroBadges{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:8px;margin:20px 0 0;max-width:500px}.heroBadges li{display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;border:1px solid #b8cc9c;background:#e5efcf;border-radius:12px;padding:13px 8px;color:#304822;font-size:14px;font-weight:700;box-shadow:0 3px 0 #d7e4c2}.heroBadges li::before{display:none}.heroBadges svg{width:18px;height:18px;flex:none;color:#425f2c}.heroDemo{display:flex;align-items:center;gap:17px;position:relative;max-width:500px;margin-top:22px;padding:6px 4px 8px;isolation:isolate}.heroDemo:before{content:"";position:absolute;inset:-6px -8px;background:radial-gradient(ellipse at 25% 50%,#d8eab4a0,transparent 65%);z-index:-1}.heroWave{display:flex;align-items:center;justify-content:center;gap:4px;flex:0 0 95px;height:75px}.heroWave span{width:5px;height:var(--h);background:#6b894b;border-radius:5px;transform-origin:center}.heroFlow{font-size:22px;color:#798c64}.heroNote{min-width:0;flex:1;background:#fffefa;border:1px solid #d6dfc9;border-radius:14px;padding:14px 17px;box-shadow:0 10px 24px #465a2310;transform:rotate(-1.5deg)}.heroNoteHeader{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#526740;font-size:12px;font-weight:650}.heroNoteHeader svg{width:16px;height:16px}.heroCopy .heroNote p{font-size:14px;line-height:1.7;color:#33442a;margin:7px 0 0;min-height:48px}.heroNoteFooter{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:7px;color:#6b785e;font-size:11px}.heroReplay{padding:3px 0;border:0;background:none;font-size:11px;color:#526740;text-decoration:underline;text-underline-offset:3px}.heroReplay:disabled{opacity:.65}.heroDemo.is-playing .heroWave span{animation:heroVoice .48s ease-in-out 6 alternate;animation-delay:var(--delay)}@keyframes heroVoice{to{transform:scaleY(.25)}}
+#editor .noteHome{display:inline-flex;align-items:center;gap:7px;flex:none;min-height:38px;padding:8px 12px;border:1px solid #5d7050;border-radius:10px;background:#303a29;color:#d8efbf;font-size:14px;font-weight:650;white-space:nowrap}#editor .noteHome:hover{background:#435636;color:#edffda;filter:none}#editor .noteHome svg{width:17px;height:17px}#editor .noteIdentity{min-width:0;gap:12px}#editor .noteFilename{min-width:0}#editor .noteFilename b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(min-width:901px) and (max-height:760px){.heroBrand{font-size:16px;margin-bottom:12px}.heroCopy .heroEyebrow{margin-bottom:8px;font-size:11px}.heroCopy h1{font-size:clamp(42px,4.1vw,54px)}.heroCopy .english{font-size:19px;margin-top:14px}.heroCopy .heroIntro{font-size:14px;margin-top:10px}.heroDemo{margin-top:14px;gap:12px}.heroWave{height:60px}.heroNote{padding:9px 13px}.heroCopy .heroNote p{font-size:13px;min-height:44px;margin-top:4px}.heroNoteFooter{margin-top:4px}.heroBadges{margin-top:12px}.heroBadges li{padding:10px 6px;font-size:13px}}
+@media(max-width:900px){.heroBrand{justify-content:center}.heroCopy .heroIntro,.heroDemo,.heroBadges{margin-left:auto;margin-right:auto}.heroCopy h1 br{display:block}.heroCopy .heroEyebrow{margin-bottom:10px}.heroDemo{text-align:left}.heroBadges{gap:9px}.heroCopy{width:100%}}
+@media(max-width:560px){.heroBrand{font-size:17px;margin-bottom:17px}.heroDemo{gap:8px}.heroWave{flex-basis:65px;gap:3px}.heroWave span{width:3px}.heroNote{padding:12px}.heroCopy .heroNote p{font-size:13px}.heroNoteFooter{font-size:10px}.heroBadges{grid-template-columns:1fr;gap:8px;max-width:340px}.heroBadges li{font-size:15px;padding:11px;box-shadow:none}.heroBadges svg{width:19px;height:19px}#editor .notebar{flex-wrap:wrap;gap:9px}#editor .noteIdentity{flex:1 1 100%;gap:9px}#editor .noteHome{font-size:13px;padding:8px 10px}.heroBrand span{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.heroDemo.is-playing .heroWave span{animation:none}}
+
+
+/* Prominent first-screen promises and an always-visible format list. */
+#landing>.heroBadges{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr 1.25fr;width:100%;max-width:none;margin:0;padding:14px 22px;gap:12px;background:#2d422b;border:1px solid #2d422b;border-radius:15px;box-shadow:0 8px 22px #3145260b;align-self:start;list-style:none}
+#landing>.heroBadges li{display:flex;align-items:center;justify-content:center;gap:11px;min-width:0;background:none;border:0;border-radius:0;box-shadow:none;padding:0;color:#f4f8ee;font-size:17px;font-weight:700;line-height:1.5}
+#landing>.heroBadges li+li{border-left:1px solid #e1edce35}#landing>.heroBadges li::before{display:none}#landing>.heroBadges svg{width:22px;height:22px;flex:none;color:#c6ef84}
+#landing .heroCopy h1 em{box-shadow:none}#landing .heroCopy .heroEyebrow{margin-bottom:16px}#landing .formats{max-width:none;width:100%;margin:20px auto 0;cursor:default;text-align:left;border-top:1px solid #dce4d0;padding-top:13px}.formatHeading{font-size:12px;font-weight:650;color:#4d6041}.formatList{display:block;margin-top:7px;font-size:11px;line-height:1.8;color:#596a4c;overflow-wrap:anywhere}.formats strong{display:block;text-align:center;margin-top:11px!important;color:#455a37!important;font-size:12px!important}.dropHero{padding-inline:22px}
+#importer{background:#272c27;color:#f3f5ee;border:1px solid #4c5945;border-radius:16px}#importer .importhead .iconbutton{color:#d4ddca}#importer #drop{background:#20271f;border-color:#7d9567;color:#eef3e7;border-radius:12px;transition:background .15s,border-color .15s}#importer #drop:hover,#importer #drop.drag{background:#2c3927;border-color:#b5d88f}#importer #drop b{color:#c6ef84}#importer #drop i{background:#c6ef84;color:#2d4324;border:1px solid #b6d68d;box-shadow:none;border-radius:13px}#importer #queue,#importer #importHistory{background:#20251f;border-color:#57684b;border-radius:12px}#importer .queueitem{background:#343e30;color:#f1f5ea;border-radius:10px}#importer .queueitem small{color:#bdc9b1}#importer .queueitem .queueFileName{color:#f3f6ed}#importer .queueitem .queueFileName:hover{color:#d2efa9}#importer .secondary,#importer select,#importer .languages button{background:#343e30;color:#e3ecd9;border-color:#7d9568;border-radius:9px}#importer .secondary:hover{background:#46563a;color:#f5fbe9}#importer .queueitem button{border-color:#849c70;color:#e3ecd9}#importer .queueitem .queueFileName{border:0;background:none}#importer .importfoot{border-color:#46523e}#importer .options p,#importer .options small{color:#bfcbb3}#importer .autoVersions{border-color:#46523e}#importer .primary{background:#c6ef84;color:#263b1c;border-radius:10px}#importer .queueRenameField{background:#20291d;color:#eef5e5;border-color:#94b377}#importer :is(button,input,select):focus-visible{outline:2px solid #c6ef84;outline-offset:3px}
+@media(min-width:901px){#landing{grid-template-rows:auto minmax(min-content,1fr) auto;gap:20px 48px}.heroCopy{margin:0}.heroCopy .english{margin-top:18px}.heroDemo{margin-top:20px}.glass{align-self:center}}
+@media(min-width:901px) and (max-height:760px){#landing{row-gap:14px;padding-top:14px;padding-bottom:14px}#landing>.heroBadges{padding:10px 18px;border-radius:12px}#landing>.heroBadges li{font-size:15px;gap:8px}#landing>.heroBadges svg{width:19px;height:19px}#landing .heroCopy .heroEyebrow{margin-bottom:12px}.heroCopy h1{font-size:clamp(40px,4vw,52px)}.heroCopy .english{font-size:18px;margin-top:14px}.heroCopy .heroIntro{margin-top:10px}.heroDemo{margin-top:14px}.heroNote{padding:10px 13px}.heroCopy .heroNote p{min-height:44px;font-size:13px}#landing .formats{margin-top:14px;padding-top:9px}.formatList{font-size:11px;line-height:1.65;margin-top:5px}.formats strong{margin-top:8px!important}.dropHero{padding:15px}.benefits{padding-top:12px}}
+@media(max-width:900px){#landing{row-gap:28px}#landing>.heroBadges{padding:13px 16px}#landing>.heroBadges li{font-size:15px;gap:7px}.formats{max-width:100%}}
+@media(max-width:560px){#landing>.heroBadges{grid-template-columns:1fr;padding:14px 18px;gap:10px;border-radius:14px}#landing>.heroBadges li{justify-content:flex-start;font-size:16px;gap:10px}#landing>.heroBadges li+li{border-left:0;padding-top:10px;border-top:1px solid #e1edce25}#landing .heroCopy .heroEyebrow{font-size:12px}.formatList{font-size:11px;line-height:1.85}#importer .importfoot{flex-wrap:wrap}.heroNoteFooter{flex-wrap:wrap}}
+
+/* Desktop viewport layout: keep controls visible; scroll content inside each pane. */
+#editor[open]{display:flex;flex-direction:column;gap:12px;margin:0;width:100%;max-width:100%;height:100dvh;max-height:100dvh;padding:0 18px 14px;overflow:hidden}
+#editor .notebar{flex:none;margin:0;padding:10px 0;min-height:62px;gap:12px;flex-wrap:nowrap}
+#editor .noteIdentity{display:flex;align-items:center;gap:14px;flex:1;min-width:0}
+#editor .docBrand{display:inline-flex;align-items:center;gap:8px;border:0;background:none;padding:2px 4px;color:#f1f5eb;text-align:left;flex:none;border-radius:8px}
+#editor .docBrand:hover{background:#ffffff0d;filter:none}#editor .docBrand img{width:31px;height:31px;object-fit:contain}#editor .docBrand span{font-size:17px;line-height:1.2;font-weight:750;letter-spacing:-.4px}#editor .docBrand small{display:block;font-size:11px;font-weight:500;letter-spacing:1.2px;color:#bacba9;margin-top:3px}
+#editor .docDivider{height:28px;width:1px;flex:none;background:#ffffff24}
+#editor .noteBack{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none;min-height:36px;padding:7px 11px;border:1px solid #59664e;border-radius:9px;background:#293224;color:#dcebcf;font-size:14px;font-weight:600;white-space:nowrap}#editor .noteBack:hover{background:#3b4b30;filter:none}#editor .noteBack svg{width:16px;height:16px}
+#editor .noteFilename{flex:1;min-width:0}#editor #filename{font-size:15px}
+#editor .noteGrid{flex:1;min-height:0;height:auto;gap:14px;overflow:hidden;grid-template-columns:minmax(0,1.65fr) minmax(300px,1fr)}
+#editor .noteGrid .notecard,#editor .summaryCard{height:auto;min-height:0;padding:16px 20px;border-radius:14px;overflow:hidden}
+#editor .notetitle{flex:none;margin-bottom:8px;min-height:36px}#editor .notetitle h2,#editor .summaryCard h2{font-size:20px;margin:0}#editor .notetitle>button{font-size:27px}
+#editor .versionBar{flex:none;margin:0 0 8px;padding:3px;border-radius:11px}#editor .versionBar button{padding:8px 12px;font-size:13px}#editor .versionStatus{flex:none;margin:0 0 5px}#editor #polishNotice{font-size:12px;line-height:1.6;margin:2px 0}#editor #alignmentHint{flex:none;font-size:12px;line-height:1.6;margin:4px 0 6px}
+#editor #segments{flex:1;min-height:0;max-height:none;margin:4px 0 8px;padding:0 4px 0 0;overflow:auto;white-space:normal;overscroll-behavior:contain;font-size:16px;line-height:1.75;scrollbar-gutter:stable}
+#editor .segment{white-space:pre-wrap;display:block;padding:25px 8px 10px;margin:0 0 7px;line-height:1.75;border-radius:7px}#editor .segment:before{top:4px;font-size:12px}
+#editor .noteplayer{flex:none;padding-top:8px;line-height:0}#editor .noteplayer audio{height:44px;display:block}
+#editor .summaryCard header{flex:none;min-height:36px;height:auto;margin:0 0 10px;padding:0}
+#editor #summaryBody{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;font-size:15px;line-height:1.75;scrollbar-gutter:stable}#editor .summaryCard footer{flex:none;font-size:12px;padding-top:10px;line-height:1.5}#editor .summaryEmpty{padding:25px 10px;text-align:center}#editor .summaryEmpty p{font-size:14px;line-height:1.75}#editor .summaryEmpty .mint{padding:11px 20px;font-size:15px}
+#editor .summaryCard .summaryPaper{padding:18px}#editor .summaryCard .summarySection{margin-bottom:16px;padding-bottom:14px}#editor .summaryCard .summarySection h3{font-size:17px;margin-bottom:10px}#editor .summaryCard .summaryGroup{padding:12px;margin:10px 0}
+#records{padding-top:24px;padding-bottom:24px}.recordHead{margin-bottom:20px}.filecard{padding:20px;min-height:250px}.filecard p{-webkit-line-clamp:6;font-size:14px;line-height:1.75;margin:14px 0 18px}.filecard .fileTitle{font-size:16px}.filecard>footer{font-size:12px;padding-top:10px}
+@media(min-width:901px){
+ .top{height:64px}.brand{font-size:23px}.brand img{width:36px;height:36px}.brand small{font-size:11px}.top nav button{height:38px}.top .topright{padding:9px 17px}
+ #landing{min-height:calc(100svh - 64px);padding:16px max(24px,calc((100vw - 1240px)/2)) 16px;grid-template-rows:auto minmax(min-content,1fr) auto;gap:14px 40px}
+ #landing>.heroBadges{padding:10px 18px;border-radius:12px}#landing>.heroBadges li{font-size:16px;line-height:1.4}#landing>.heroBadges svg{width:20px;height:20px}
+ #landing .heroCopy{margin:0}#landing .heroCopy .heroEyebrow{font-size:12px;margin-bottom:14px}#landing .heroCopy h1{font-size:clamp(42px,4.2vw,60px);line-height:1.13}#landing .heroCopy .english{font-size:20px;margin-top:16px}#landing .heroCopy .heroIntro{font-size:14px;line-height:1.75;margin-top:14px}
+ #landing .heroDemo{margin-top:20px;padding:4px;gap:14px}#landing .heroWave{height:64px}#landing .heroNote{padding:11px 14px}#landing .heroNote p{font-size:13px;min-height:44px;margin-top:5px}#landing .heroNoteFooter{margin-top:5px}
+ #landing .glass{padding:16px;align-self:center;border-radius:20px}#landing .switch{margin-bottom:12px}#landing .switch strong{font-size:14px}#landing .switch span{font-size:12px}
+ #landing .dropHero{display:block;min-height:0;padding:18px}#landing .folderArt{width:38px;height:38px;font-size:24px;margin-bottom:12px;border-radius:12px}#landing .dropHero h2{font-size:18px}#landing .dropHero p{font-size:13px;margin:8px 0 14px}
+ #landing .split button{padding:11px 18px;font-size:14px}#landing .split button+button{padding:11px 13px}#landing .formats{margin-top:16px;padding-top:10px}.formatHeading{font-size:12px}.formatList{font-size:12px;line-height:1.55;margin-top:5px}.formats strong{font-size:12px!important;margin-top:8px!important}
+ #landing .guestInfo{margin-top:10px;font-size:12px;line-height:1.5}#landing .guestInfo p{margin:3px 0}#landing .benefits{padding-top:12px;gap:24px}#landing .benefits article{grid-template-columns:28px 1fr;column-gap:10px}#landing .benefits article>span{width:28px;height:28px;font-size:18px}#landing .benefits h3{font-size:14px;margin:0}#landing .benefits p{font-size:12px;line-height:1.55;margin-top:3px}
+ #records{min-height:calc(100svh - 64px)}
+}
+@media(min-width:901px) and (max-height:680px){
+ #landing{padding-top:12px;padding-bottom:12px;row-gap:10px}#landing .heroCopy h1{font-size:clamp(40px,3.8vw,50px)}#landing .heroCopy .heroEyebrow{margin-bottom:10px}#landing .heroCopy .english{font-size:18px;margin-top:12px}#landing .heroCopy .heroIntro{margin-top:10px}#landing .heroDemo{margin-top:14px}#landing .glass{padding:13px}#landing .dropHero{padding:13px 16px}#landing .folderArt{width:32px;height:32px;font-size:21px;margin-bottom:8px}#landing .dropHero p{margin:7px 0 10px}#landing .formats{margin-top:12px;padding-top:8px}#landing .guestInfo{margin-top:8px}#landing .guestInfo p{margin:2px 0}#landing .benefits{padding-top:10px}
+ #editor .noteGrid .notecard,#editor .summaryCard{padding:12px 16px}#editor .notebar{min-height:56px;padding:8px 0}#editor .versionBar button{padding:7px 11px}
+}
+@media(max-width:760px){#editor[open]{padding:0 12px 12px;gap:10px}#editor .notebar{flex-wrap:wrap;gap:8px;min-height:0}#editor .noteIdentity{flex:1 1 100%;flex-wrap:wrap;gap:9px}#editor .docBrand span{font-size:15px}#editor .docBrand img{width:28px;height:28px}#editor .docDivider{display:none}#editor .noteFilename{flex:1 1 100%;order:3}#editor .notebar>div:last-child{margin-left:auto}#editor .noteGrid{display:flex;flex-direction:column;overflow:auto;gap:12px}#editor .noteGrid .notecard{flex:none;height:calc(100dvh - 175px);min-height:360px}#editor .summaryCard{flex:none;min-height:350px;max-height:none}#editor #summaryBody{max-height:65dvh;min-height:220px}#editor .noteBack{margin-left:auto}#editor .notetitle{flex-wrap:wrap;gap:5px}#editor #noteTools{gap:3px}#editor .versionBar{width:100%}#editor .versionBar button{font-size:12px;padding:8px 6px}}
+
+/* A single transcription workspace with two audio sources. */
+.sourceTabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:4px;border:1px solid #d6e1c9;border-radius:12px;background:#edf2e5;margin:0 0 14px}
+.sourceTabs button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:40px;border:0;border-radius:8px;background:none;color:#5a6d4a;padding:9px 12px;font-size:14px;font-weight:500}
+.sourceTabs button[aria-selected="true"]{background:#fffefa;color:#314c24;font-weight:700;box-shadow:0 2px 8px #344c1e12}.sourceTabs button:hover{background:#e4ecd9;filter:none}.sourceTabs button[aria-selected="true"]:hover{background:#fffefa}
+.sourceTabs svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#recordEntryPanel{color:#314329;min-width:0}.recordDraftHead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:11px;border-bottom:1px solid #e0e7d5}.recordDraftHead label{display:block;min-width:0;flex:1;font-size:11px;color:#738165}.recordDraftHead input{display:block;width:100%;max-width:300px;padding:5px 0;border:1px solid transparent;border-radius:5px;background:transparent;font-size:14px;font-weight:600;color:#354c29}.recordDraftHead input:hover,.recordDraftHead input:focus{border-color:#bacaac;background:#f2f6ea}.recordDraftHead input:disabled{color:#64735b}
+#recordState{font-size:12px;line-height:1.5;color:#667b51;white-space:nowrap;flex:none}#recordEntryPanel[data-state="recording"] #recordState{color:#3a6825;font-weight:650}
+.recordStage{text-align:center;padding:17px 4px 16px}#recordCaption{font-size:13px;color:#6b7e5a;margin:0 0 8px;line-height:1.5}#recordClock{font-size:52px;font-weight:600;letter-spacing:-1.5px;line-height:1.2;color:#34472a;font-variant-numeric:tabular-nums}.recordMaximum{font-size:11px;color:#748168;margin-top:5px}#recordWave{height:55px;display:flex;align-items:center;justify-content:center;gap:4px;max-width:330px;margin:12px auto 10px}#recordWave i{display:block;width:4px;flex:1;max-width:5px;height:5px;border-radius:4px;background:#bdcda8}#recordEntryPanel[data-state="recording"] #recordWave i{background:#6b914b}
+#recordMessage{font-size:13px;color:#647657;line-height:1.7;min-height:23px;margin:0 0 17px}#recordPreview{width:100%;max-width:390px;height:42px;display:block;margin:0 auto 15px}.recordActions{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}.recordActions button{min-height:42px;border-radius:10px;font-size:14px;padding:11px 20px;font-weight:650}.recordPrimary{background:#c6ef84;border:1px solid #c6ef84;color:#2d4320}.recordSecondary{background:#eef3e6;border:1px solid #c4d3b3;color:#476036}.recordDark{background:#30462a;border:1px solid #30462a;color:#eff7e6}.recordActions button:disabled{opacity:.55;cursor:wait}.recordAux{display:flex;justify-content:center;gap:18px;margin-top:12px}.recordAux button{background:none;border:0;padding:4px 0;color:#5c7547;font-size:12px;text-decoration:underline;text-underline-offset:3px}.recordAux:has(button:not([hidden])){min-height:24px}.recordAux:has(button:not([hidden]))~*{margin-top:0}
+.recordSafety{border-top:1px solid #dfe7d3;padding-top:10px;font-size:11px;color:#708162;line-height:1.75}.recordSafety span{display:block}#recordError{font-size:12px;background:#f4e9da;border:1px solid #dbc7a9;padding:9px 11px;border-radius:9px;color:#79552a;line-height:1.7;margin:11px 0 0}.glass.recordMode .guestInfo #retentionHint,.glass.recordMode .guestInfo #cloudConnection{display:none}
+@media(min-width:901px){#landing{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:14px 40px;padding-top:14px;padding-bottom:14px;grid-template-rows:auto minmax(min-content,1fr) auto}.sourceTabs{margin-bottom:12px}#landing .glass{padding:16px;min-width:0}#landing .dropHero{padding:16px;min-height:0}#landing .formats{margin-top:14px;padding-top:10px}#landing .guestInfo{margin-top:9px}#landing .heroCopy h1{font-size:clamp(42px,4.1vw,60px)}#landing .heroCopy .english{margin-top:15px}#landing .heroDemo{margin-top:18px}.glass.recordMode .guestInfo{margin-top:8px}.recordStage{min-height:270px;display:flex;flex-direction:column;align-items:center;justify-content:center}.recordStage>*{flex:none}#recordWave{width:min(100%,330px)}#recordPreview{flex:none}.recordActions{width:100%}}
+@media(min-width:901px) and (max-height:740px){#landing{row-gap:11px;padding-top:12px;padding-bottom:12px}#landing .heroCopy h1{font-size:clamp(40px,3.8vw,52px)}#landing .heroDemo{margin-top:13px}#landing .heroCopy .english{font-size:19px;margin-top:12px}#landing .heroCopy .heroIntro{margin-top:10px}#landing .glass{padding:13px}.sourceTabs{margin-bottom:11px;padding:3px}.sourceTabs button{min-height:36px;padding:8px 10px}#landing .dropHero{padding:12px 14px}#landing .folderArt{width:32px;height:32px;margin-bottom:9px}#landing .formats{margin-top:11px;padding-top:8px}.formatList{line-height:1.55}.recordStage{min-height:245px;padding:14px 3px}#recordClock{font-size:46px}#recordWave{height:44px;margin-top:9px;margin-bottom:9px}.recordDraftHead{padding-bottom:8px}.recordDraftHead input{font-size:13px}.recordSafety{padding-top:8px}.recordActions button{min-height:39px;padding:9px 17px}.recordActions{gap:8px}#recordMessage{font-size:12px;margin-bottom:14px}#landing .benefits{padding-top:10px}}
+@media(min-width:901px) and (max-height:640px){#landing>.heroBadges{padding:9px 16px}#landing>.heroBadges li{font-size:14px}#landing .heroCopy h1{font-size:44px}.recordStage{min-height:220px;padding-block:11px}#recordClock{font-size:42px}#recordWave{height:34px}.recordSafety{font-size:11px}#landing .benefits p{margin-top:2px}#landing .guestInfo p{margin:2px 0}#landing .heroNoteFooter{margin-top:3px}}
+@media(max-width:900px){.sourceTabs{max-width:none}.recordStage{min-height:285px}.glass.recordMode{width:100%}}
+@media(max-width:560px){.sourceTabs button{font-size:14px;padding:9px 8px}.recordDraftHead{gap:8px;align-items:start}.recordDraftHead input{font-size:16px}#recordState{padding-top:16px;font-size:11px}#recordClock{font-size:46px}.recordActions button{padding:11px 17px;font-size:14px}.recordSafety{font-size:12px}#recordMessage{font-size:13px}.recordStage{padding-inline:0}.top nav button{padding:8px 9px;font-size:13px}.top nav button:first-child{display:block}.top nav{gap:4px}}
+@media(prefers-reduced-motion:reduce){#recordWave i{transition:none}}
+
+
+/* Keep source switching at the same visual scale as the upload card. */
+#recordEntryPanel .recordStage{padding:13px 3px;min-height:235px}#recordEntryPanel #recordCaption{font-size:12px;line-height:1.5;margin-bottom:6px}#recordEntryPanel #recordClock{font-size:46px}#recordEntryPanel .recordMaximum{margin-top:3px}#recordEntryPanel #recordWave{height:40px;margin:9px auto 8px}#recordEntryPanel #recordMessage{font-size:13px;line-height:1.6;margin-bottom:12px}#recordEntryPanel .recordAux{margin-top:10px}#recordEntryPanel[data-state="review"] #recordWave,#recordEntryPanel[data-state="uploading"] #recordWave,#recordEntryPanel[data-state="submitted"] #recordWave{display:none}
+@media(min-width:901px) and (max-height:680px){#recordEntryPanel .recordStage{padding-block:10px;min-height:205px}#recordEntryPanel #recordClock{font-size:40px}#recordEntryPanel #recordWave{height:30px;margin-block:7px}#recordEntryPanel #recordMessage{font-size:12px;margin-bottom:10px}#recordEntryPanel .recordSafety{font-size:11px;line-height:1.6}#recordEntryPanel .recordDraftHead{padding-bottom:6px}.sourceTabs button{min-height:36px}}
+
+/* Wave columns stay inside a fixed box; animate transforms rather than layout. */
+#recordEntryPanel #recordWave{overflow:hidden}#recordEntryPanel #recordWave i{height:100%!important;max-height:none;transform:scaleY(var(--record-level,.13));transform-origin:center;transition:transform 140ms linear;border-radius:999px}
+@media(prefers-reduced-motion:reduce){#recordEntryPanel #recordWave i{transform:scaleY(.13);transition:none}}
+
+/* One reading paragraph per consecutive speaker turn; sentence timing stays intact. */
+#editor #segments .speakerTurn{margin:0 0 22px;padding:4px 8px 0;line-height:1.9}#editor .speakerTurn .turnText{white-space:normal;overflow-wrap:anywhere}#editor #segments .speakerTurn .segment{display:inline;position:static;padding:2px 0;margin:0;border-radius:4px;line-height:inherit;white-space:pre-wrap}#editor .speakerTurn .segment::before{display:none}#editor .speakerTurn .segmentSpeaker{font-size:.9em;margin-right:7px}
+
+/* Compact document toolbar, with optional playback metadata. */
+#editor .notetitle{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:12px}
+#editor .notetitle .versionBar{margin:0;flex-shrink:0}
+#editor #noteTools{margin-left:auto;display:flex;align-items:center;gap:8px}
+#editor #alignmentHint{font-size:12px;margin:4px 0 12px;color:#a6ab9f}
+@media(max-width:680px){#editor .notetitle{gap:8px}#editor #noteTools{width:100%;justify-content:flex-end}#editor .notetitle .versionBar{width:100%;display:flex}#editor .notetitle .versionBar button{flex:1;min-width:0;padding:10px 8px}}
+
+#editor #segments .turnMeta{display:flex;align-items:center;gap:12px;margin-bottom:8px;line-height:1.5;font-size:12px}
+#editor #segments .turnMeta .segmentSpeaker{font-size:12px;font-weight:600;color:#c6dcaa;margin:0}
+#editor #segments .speakerTurn{margin-bottom:24px}
+
+#editor #segments{overflow-wrap:anywhere}
+#editor #segments .editPart{min-height:180px}
+.filecard>footer{flex-wrap:wrap;gap:12px;color:#34492b}
+.filecard .submissionTime{font-size:13px;font-weight:700;color:#324e24;white-space:nowrap}
+.recordMetrics{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.filecard .recordDuration{font-size:13px;font-weight:650;color:#364b2c;font-variant-numeric:tabular-nums}
+.recordStatus{font-size:11px;font-weight:650;padding:4px 8px;border-radius:7px;background:#e9eee3;color:#466038}
+.recordStatus.completed{background:#deedd1;color:#345724}
+.recordStatus.queued,.recordStatus.uploading,.recordStatus.uncertain{background:#f3ebd7;color:#806025}
+.recordStatus.transcribing,.recordStatus.polishing{background:#e4edda;color:#476827}
+.recordStatus.failed,.recordStatus.partial{background:#f8e5dc;color:#983f29}
+.recordStateHint{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;color:#606c55;font-size:12px;line-height:1.5}
+.recordRetry{border:1px solid #8fa577;background:#eef4e6;color:#355327;padding:5px 12px;border-radius:7px;white-space:nowrap;font-weight:650}
+
+/* Always-visible primary navigation, including on narrow screens. */
+.top .brand{gap:10px;font-size:25px;letter-spacing:-.8px}
+.top .brand img{width:46px;height:46px;flex-shrink:0}
+.top nav{display:flex;align-items:center;gap:10px;margin-left:auto}
+.top nav button[data-page]{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:0 18px;border:1px solid transparent;border-radius:11px;font-size:14px;font-weight:700;white-space:nowrap}
+.top nav button[data-page] svg{width:19px;height:19px;flex-shrink:0}
+.top nav button[data-page="home"]{background:#c6ef84;color:#263d1b;border-color:#b7db7c}
+.top nav button[data-page="records"]{background:#30482a;color:#f4f8ee;border-color:#30482a;box-shadow:0 3px 8px #30482a18}
+.top nav button[data-page][aria-current="page"]{box-shadow:0 0 0 2px var(--paper),0 0 0 4px #7b9861}
+.top nav button[data-page="home"]:is(:hover,:focus-visible){background:#b9e475;color:#203517;filter:none}
+.top nav button[data-page="records"]:is(:hover,:focus-visible){background:#425f37;color:#fff;filter:none}
+#editor .docBrand img{width:36px;height:36px}
+@media(max-width:600px){.top{gap:8px;padding:0 12px}.top .brand{gap:6px;font-size:21px}.top .brand img{width:38px;height:38px}.top nav{gap:7px}.top nav button[data-page]{height:38px;padding:0 10px;font-size:12px;gap:5px}.top nav button[data-page] svg{width:16px;height:16px}}
+@media(max-width:360px){.top .brand{font-size:18px}.top .brand img{width:32px;height:32px}.top nav button[data-page]{padding:0 7px;gap:3px}.top nav{gap:5px}}
+
+.recordEmpty{grid-column:1/-1;text-align:center;padding:80px 20px;color:#65735b;line-height:1.8}
+.recordEmpty button{display:block;margin:16px auto 0}
+
+.recordStageTop{position:relative;min-height:38px;display:flex;align-items:center;justify-content:center;margin-bottom:4px}
+.recordStageTop #recordCaption{margin:0}
+#recordLiveText.recordLivePill{position:absolute;right:0;top:2px;display:inline-flex;align-items:center;gap:6px;border:1px solid #b2cc8d;border-radius:999px;background:#ecf7d7;color:#365522;box-shadow:0 3px 0 #d8e8c2;padding:7px 11px;font-size:12px;line-height:1.2;font-weight:650;cursor:pointer;transition:background .15s,transform .15s}
+#recordLiveText.recordLivePill:hover{background:#dcf2b7;transform:translateY(-1px)}
+#recordLiveText svg{width:16px;height:16px}
+.recordLiveSpark{color:#6d9145;font-size:12px}
+@media(max-width:600px){.recordStageTop{justify-content:flex-start;padding-right:120px}.recordStageTop #recordCaption{font-size:12px;text-align:left}#recordLiveText.recordLivePill{font-size:11px;gap:4px;padding:7px 9px}}
+
+/* The stage is a centered flex column: explicitly stretch the header to full width. */
+#recordEntryPanel .recordStageTop{align-self:stretch;width:100%;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;min-height:42px;padding:0;margin-bottom:4px}
+#recordEntryPanel .recordStageTop #recordCaption{min-width:0;text-align:left;margin:0}
+#recordEntryPanel #recordLiveText.recordLivePill{position:static;justify-self:end;max-width:100%;white-space:nowrap;flex-shrink:0}
+
+.vocabularyRow{display:flex;align-items:center;justify-content:space-between;gap:14px;border-top:1px solid #dce5cf;border-bottom:1px solid #dce5cf;padding:15px 0;margin-top:16px;color:#354c29}
+.vocabularyRow strong{font-weight:650}.vocabularyRow small{font-size:11px;font-weight:400;color:#78856c;margin-left:7px}.vocabularyRow p{font-size:12px;color:#69785a;line-height:1.6;margin:5px 0 0}
+.vocabularyRow button{flex-shrink:0;border:1px solid #b5c99d;border-radius:9px;padding:9px 12px;background:#edf5e0;color:#365225}
+#vocabularyDialog{width:min(620px,94vw);max-height:90dvh;overflow:auto;padding:24px;background:#fffefa;color:#293c21;border:1px solid #c9d6b8;border-radius:20px}
+#vocabularyDialog .vocabularyHead{display:flex;align-items:center;justify-content:space-between;gap:12px}#vocabularyDialog h2{margin:0;font-size:21px}
+#vocabularyDialog .vocabularyIntro{font-size:13px;line-height:1.7;color:#5c704c;margin:12px 0 18px}#vocabularyDialog .vocabularyHelp{font-size:12px;line-height:1.6;color:#68795a;margin:12px 0}
+#vocabularyDialog .vocabularyActions,#vocabularyDialog .vocabularyFooter{display:flex;gap:8px;flex-wrap:wrap;align-items:center}#vocabularyDialog button{border:1px solid #c0cfac;border-radius:9px;padding:9px 13px;background:#edf4e3;color:#355027;cursor:pointer}#vocabularyDialog button.mint{background:#c6ef84;color:#24381a;border-color:#c6ef84}
+#vocabularyDialog label{display:block;font-size:12px;color:#576d47;margin-top:16px}#vocabularyDialog textarea{width:100%;height:150px;padding:12px;font:inherit;font-size:14px;line-height:1.8;background:#f5f7ef;color:#2e4423;border:1px solid #bdcca9;border-radius:12px;margin:8px 0 0}#vocabularyDialog select{background:#edf4e3;color:#355027;margin-top:14px}
+#vocabularyDialog .vocabularyChips{display:flex;flex-wrap:wrap;gap:6px}#vocabularyDialog .vocabularyChips button{font-size:12px;padding:5px 9px}#vocabularyDialog .vocabularyChips span{font-size:12px;color:#68795a}#vocabularyDialog .vocabularyFooter{justify-content:flex-end;border-top:1px solid #dce5cf;padding-top:16px;margin-top:16px}
+@media(max-width:600px){.vocabularyRow{align-items:flex-start;gap:8px}#vocabularyDialog{padding:18px}.vocabularyRow button{font-size:12px}}
+
+@media(min-width:901px) and (max-height:820px){.vocabularyRow{margin-top:9px;padding:10px 0}.vocabularyRow p{font-size:11px;margin-top:3px}#landing .glass .guestInfo{margin-top:9px}#landing .glass .guestInfo p{margin:3px 0}}
+
+.recordPreviewRow{display:flex;align-items:center;gap:10px;width:min(100%,444px);margin:0 auto 15px;min-width:0}.recordPreviewRow[hidden]{display:none!important}#recordPreviewRow #recordPreview{flex:1;min-width:0;width:0;max-width:none;margin:0}.recordAbandon{flex:0 0 40px;width:40px;height:40px;display:grid;place-items:center;border:1px solid #d4ddcb;border-radius:50%;background:#f1f5eb;color:#60744f;padding:9px}.recordAbandon[hidden]{display:none!important}.recordAbandon svg{width:20px;height:20px}.recordAbandon:hover{color:#9d3f36;border-color:#dcb6af;background:#fff0ec}.recordAbandon:focus-visible{outline:3px solid #85a76a;outline-offset:3px}.recordAbandon:disabled{opacity:.5;cursor:wait}
+</style>
+<header class="top"><a class="brand" href="./" aria-label="LazyPeer 首页"><img src="/logo.png" alt="" width="42" height="42"><span>LazyPeer<small>懒人搭子</small></span></a><nav aria-label="主导航"><button data-page="home" aria-current="page" onclick="home()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m-4 4 4-4 4 4M4 15v5h16v-5"/></svg><span>开始转写</span></button><button data-page="records" onclick="records()" title="查看历史录音与转写记录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.7 7M3 5v6h6M12 7v5l3 2"/></svg><span>我的记录</span></button></nav></header>
+<main id="landing"><ul class="heroBadges" aria-label="免费使用、无需登录、无需复杂配置"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>免费使用</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>无需登录</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>无需复杂配置</li></ul><section class="heroCopy"><div class="heroEyebrow">免费的在线 AI 语音工作台</div><h1>懒得打字？<br><em>开口就行。</em></h1><p class="english" lang="en">Work smarter, stay lazy.</p><p class="heroIntro">会议、访谈、课程。你负责表达，搭子负责成文。</p><div class="heroDemo" id="heroDemo"><div class="heroWave" aria-hidden="true"><span style="--h:12px;--delay:0.00s"></span><span style="--h:22px;--delay:0.06s"></span><span style="--h:36px;--delay:0.12s"></span><span style="--h:20px;--delay:0.18s"></span><span style="--h:48px;--delay:0.24s"></span><span style="--h:64px;--delay:0.00s"></span><span style="--h:31px;--delay:0.06s"></span><span style="--h:51px;--delay:0.12s"></span><span style="--h:24px;--delay:0.18s"></span><span style="--h:43px;--delay:0.24s"></span><span style="--h:18px;--delay:0.00s"></span></div><span class="heroFlow" aria-hidden="true">→</span><div class="heroNote"><div class="heroNoteHeader"><strong>灵感，接住了。</strong><span aria-hidden="true">✦</span></div><p id="heroDemoText">把那些来不及记下的话，<br>变成随时找得到的文字。</p><div class="heroNoteFooter"><span>转写效果示意</span><button type="button" class="heroReplay" id="heroReplay" onclick="playHeroDemo()">播放动效</button></div></div></div></section><section class="glass"><div class="sourceTabs" role="tablist" aria-label="选择音频来源"><button id="uploadEntryTab" data-source="upload" type="button" role="tab" aria-controls="uploadEntryPanel" aria-selected="true" onclick="setEntryMode('upload')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>上传文件</button><button id="recordEntryTab" data-source="record" type="button" role="tab" aria-controls="recordEntryPanel" aria-selected="false" onclick="setEntryMode('record')"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11v1a7 7 0 0 0 14 0v-1m-7 8v3m-4 0h8"/></svg>现场录音</button></div><div id="uploadEntryPanel" role="tabpanel" aria-labelledby="uploadEntryTab"><div class="dropHero" id="heroDrop"><div id="pick"><div class="folderArt" aria-hidden="true">↑</div><h2>把文件放这儿，搭子来整理</h2><p>点击此区域或拖入音视频，开始转写</p><div class="split"><button onclick="consent(()=>heroFile.click())">选择音视频</button><button aria-label="查看上传队列" onclick="consent(showImport)">⌄</button></div><div class="formats"><div class="formatHeading">支持的音视频格式</div><span id="supportedFormats" class="formatList"></span><strong>单文件最长 1 小时 · 支持说话人识别</strong></div></div></div></div><div id="recordEntryPanel" role="tabpanel" aria-labelledby="recordEntryTab" hidden>
+ <div class="recordDraftHead" hidden><label for="recordName">录音名称<input id="recordName" maxlength="80" value="新录音" placeholder="给这份录音起个名字" onchange="renameLocalRecording()"></label><span id="recordState" role="status">准备就绪</span></div>
+ <div class="recordStage"><div class="recordStageTop"><p id="recordCaption">留住这一次对话</p><button id="recordLiveText" type="button" class="recordLivePill" onclick="liveClient?.show()" hidden aria-label="打开实时字幕"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 3v-3a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="M6 9h12M6 13h8"/></svg><span>实时字幕</span><span class="recordLiveSpark" aria-hidden="true">✦</span></button></div><div id="recordClock" aria-label="已录音时长">00:00</div><div class="recordMaximum">单次最长 60 分钟</div><div id="recordWave" aria-hidden="true"></div><p id="recordMessage" role="status">点击开始，首次使用需要允许麦克风权限。</p>
+ <div id="recordPreviewRow" class="recordPreviewRow" hidden><audio id="recordPreview" controls preload="metadata" hidden></audio><button id="recordAbandon" class="recordAbandon" type="button" onclick="discardLocalRecording('abandon')" aria-label="放弃该录音" title="放弃该录音" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+ <div class="recordActions"><button id="recordStart" type="button" class="recordPrimary" onclick="consent(startLocalRecording)">开始录音</button><button id="recordPause" type="button" class="recordSecondary" onclick="pauseLocalRecording()" hidden>暂停</button><button id="recordCancelPermission" type="button" class="recordSecondary" onclick="discardLocalRecording()" hidden>取消</button><button id="recordStop" type="button" class="recordDark" onclick="finishLocalRecording()" hidden>结束录音</button><button id="recordSubmit" type="button" class="recordPrimary" onclick="submitLocalRecording()" hidden>提交转写</button><button id="recordViewTask" type="button" class="recordPrimary" onclick="openRecordingTask()" hidden>查看转写任务</button></div>
+ <div class="recordAux"><button id="recordDownload" type="button" onclick="downloadLocalRecording()" hidden>下载录音备份</button><button id="recordDiscard" type="button" onclick="discardLocalRecording()" hidden>重新录制</button></div></div>
+ <div class="recordSafety"><span>仅录麦克风声音，不含电脑内部声音。开始后会实时发送音频进行识别。</span><span id="recordStorageHint">录音期间请保持页面打开；结束后再提交转写。</span><span>录音不扣次数，成功提交转写才计 1 次。</span></div>
+ <p id="recordError" role="alert" hidden></p>
+</div>
+<div id="vocabularyRow" class="vocabularyRow"><div><strong>专业词汇 <small>选填</small></strong><p>人名、公司名、术语，保存后每次自动使用。</p></div><button type="button" disabled>添加词表</button></div>
+<div class="guestInfo"><p id="guestAllowance" role="status">正在读取今日免费额度…</p><p id="retentionHint">音频与记录保存 15 天</p><p id="cloudConnection"></p></div></section><input id="heroFile" type="file" hidden multiple accept="audio/*,video/*"><section class="benefits" aria-label="文稿功能"><article><span>↳</span><h3>每一句，都有迹可循</h3><p>点击文稿，即可回听对应音频。</p></article><article><span>◌</span><h3>一份记录，三种表达</h3><p>区分说话人，原文与两档润色自由切换。</p></article><article><span>↗</span><h3>整理完，也带得走</h3><p>独立编辑各版本，导出文稿或智能总结。</p></article></section></main>
+<section id="records" hidden><div class="recordHead"><button class="recordBack" onclick="home()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>返回首页</button><input class="search" placeholder="搜索文件名、文稿和总结" oninput="render(this.value)"></div><div class="sectionhead" hidden><h2 id="sectiontitle">转换记录 <small id="count"></small></h2></div><div id="rows"></div></section>
+<dialog id="consentBox" class="darkModal"><h2>开始使用懒人搭子</h2><p>无需注册即可上传。音频会发送到硅基流动进行识别，为生成两个润色版本，文稿也会发送给文本模型处理。音频与结果在服务器保存 15 天，到期自动删除。</p><p>记录通过当前浏览器的匿名 Cookie 访问，清除 Cookie 或更换设备后可能无法找回，请及时导出。</p><p>请确认你有权处理所选音视频文件。</p><div class="modalActions"><button onclick="consentBox.close()">取消</button><button class="mint" onclick="acceptConsent()">同意并继续</button></div></dialog>
+<dialog id="progressBox" class="darkModal progressBox"><div id="progressNumber">0%</div><strong id="progressMessage">文件上传中…</strong><div id="progressSteps"></div><div class="modalActions"><button onclick="progressBox.close();records()">转换记录</button></div></dialog>
+
+<dialog id="importer"><div class="importhead"><strong>导入音视频文件</strong><button class="iconbutton" onclick="importer.close()" aria-label="关闭">×</button></div><div id="selectPane" class="importbody"><div><button id="drop" onclick="file.click()"><i>＋</i><span><b>选择或拖动</b>音视频文件到这里</span></button><div id="queue" hidden></div><input id="file" hidden type="file" multiple accept="audio/*,video/*"></div><div class="options"><strong>转写设置</strong><input id="importSpeakers" type="checkbox" checked hidden><div class="autoVersions"><strong>识别交给搭子</strong><p>方言语音自动转为普通话文本，默认区分说话人。</p></div></div></div><div id="historyPane" class="importbody" hidden><div id="importHistory"></div></div><div class="importfoot"><span id="queueCount"></span><button class="secondary" id="historyToggle" onclick="setImportMode(!importMode)">导入记录</button><button class="primary" id="submitImport" onclick="importMode?importer.close():submitQueue()">提交</button></div></dialog><dialog id="editor"><div class="notebar"><div class="noteIdentity"><button type="button" class="docBrand" onclick="returnHomeFromDoc()" aria-label="懒人搭子，返回首页"><img src="/logo.png" alt="" width="31" height="31"><span>LazyPeer<small>懒人搭子</small></span></button><span class="docDivider" aria-hidden="true"></span><button class="noteBack" type="button" onclick="returnRecordsFromDoc()" aria-label="返回转写列表"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>返回列表</button><div class="noteFilename"><b id="filename"></b><button class="iconbutton hoverActions" type="button" onclick="openRename(current)" title="重命名" aria-label="重命名"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m13.5 6.5 4 4M4 20l1-5L15.5 4.5a2.8 2.8 0 0 1 4 4L9 19l-5 1Zm0 0h16"/></svg></button></div></div><div><button class="iconbutton" onclick="noteSearch.hidden=!noteSearch.hidden;noteSearch.focus()" aria-label="搜索文稿"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 15 5 5M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0"/></svg></button><button class="iconbutton" onclick="openExport(current)" title="导出文稿" aria-label="导出文稿"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></button><button class="iconbutton" onclick="returnRecordsFromDoc()" aria-label="关闭详情并返回列表"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div><div class="noteGrid"><div class="notecard"><div class="notetitle"><div class="versionBar" role="group" aria-label="文稿版本"><button type="button" data-version="0" onclick="changeTranscriptVersion(0)">0 · 原文</button><button type="button" data-version="1" onclick="changeTranscriptVersion(1)">1 · 轻度润色</button><button type="button" data-version="2" onclick="changeTranscriptVersion(2)">2 · 书面润色</button></div><div id="noteTools"><button id="editToggle" class="iconbutton" onclick="beginEdit()" title="编辑文稿" aria-label="编辑文稿"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m13.5 6.5 4 4M4 20l1-5L15.5 4.5a2.8 2.8 0 0 1 4 4L9 19l-5 1Zm0 0h16"/></svg></button><button class="iconbutton" title="查找替换" aria-label="查找替换" onclick="showNoteTool('replace')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6H4m0 0 2-2M4 6l2 2m14 4h-6m6 0-2-2m2 2-2 2"/><rect x="4" y="13" width="6" height="6" rx="1.4"/><rect x="14" y="4" width="6" height="5" rx="1.4"/></svg></button><button class="iconbutton" title="复制" aria-label="复制" onclick="copyNote()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="4" width="12" height="12" rx="2.5"/><path d="M5 8a2 2 0 0 0-1 1.7V18a2 2 0 0 0 2 2h8.3a2 2 0 0 0 1.7-1"/></svg></button></div><div id="editActions" hidden><button class="secondary" onclick="endEdit(false)">取消</button> <button class="mint" onclick="endEdit(true)">保存</button></div></div><input class="search" id="noteSearch" placeholder="搜索笔记" hidden oninput="renderSegments()"><form id="replacePanel" class="noteToolPanel" hidden onsubmit="replaceNote(event)"><input id="findTerm" placeholder="查找文字" required oninput="previewFind()"><button type="button" class="secondary" onclick="previewFind()">查找</button><span id="findCount" role="status"></span><button type="button" class="secondary" onclick="nextFind()">下一处</button><input id="replaceTerm" placeholder="替换为"><button class="secondary" id="replaceAllButton">全部替换</button><button type="button" class="iconbutton" onclick="closeFindPanel()">×</button></form><div class="versionStatus"><p id="polishNotice" role="status" aria-live="polite"></p><button id="retryVersions" type="button" hidden onclick="retryCurrentTranscription()">重新生成此版本</button></div><p id="alignmentHint"></p><button id="retryRecognition" class="subtleRetry" hidden onclick="retryCurrentTranscription()" title="识别失败后可重试">重试语音识别</button><div id="segments"></div><textarea id="text" hidden></textarea><div class="noteplayer"><audio id="player" controls preload="metadata" style="width:100%"></audio></div></div><section class="summaryCard"><header><h2>智能总结</h2><div><button class="iconbutton" title="重新生成" aria-label="重新生成" onclick="generateSummary(true)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M20 4v5h-5m5 0a8 8 0 1 0 .1 6"/></svg></button><button class="iconbutton" title="复制总结" aria-label="复制总结" onclick="copySummary()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="8" y="4" width="12" height="12" rx="2.5"/><path d="M5 8a2 2 0 0 0-1 1.7V18a2 2 0 0 0 2 2h8.3a2 2 0 0 0 1.7-1"/></svg></button></div></header><div id="summaryBody" aria-live="polite"></div><footer>AI 总结可能有遗漏，请结合原文核对</footer></section></div></dialog>
+<dialog id="renameDialog" class="darkModal recordDialog" aria-labelledby="renameTitle">
+  <h2 id="renameTitle">重命名文件</h2>
+  <form onsubmit="saveRecordName(event)">
+    <label for="renameInput">文件名称</label>
+    <input id="renameInput" required autofocus oninput="this.setCustomValidity('')">
+    <small id="renameSuffixHint" style="display:block;color:#bdc5b5;margin-top:8px"></small><div class="modalActions"><button type="button" onclick="renameDialog.close()">取消</button><button class="mint">保存</button></div>
+  </form>
+</dialog>
+<dialog id="exportDialog" class="darkModal recordDialog" aria-labelledby="exportTitle">
+  <h2 id="exportTitle">导出文稿</h2>
+  <p id="exportName"></p><label class="exportVersionLabel" for="exportVersion">导出版本<select id="exportVersion" onchange="refreshExport()"><option value="0">0 · 原文</option><option value="1">1 · 轻度润色</option><option value="2">2 · 书面润色</option></select></label><p id="exportVersionHint" role="status"></p>
+  <div class="exportOptions">
+    <button data-export="plain" onclick="exportRecord('plain')">文稿 · 纯文本 <small></small></button>
+    <button data-export="summary" onclick="exportRecord('summary')">智能总结 <small></small></button>
+  </div>
+  <div class="modalActions"><button onclick="exportDialog.close()">关闭</button></div>
+</dialog>
+<div class="toast" id="toast"></div>
+<script>
+const apiOrigin = '';
+let data=(JSON.parse(localStorage.getItem('tingshu')||'null')||[]).filter(item=>!item.cloudId&&!item.pendingSubmission);let current,scope='all',type='all',urls={};const sample='说话人 1\n大家好，欢迎来到今天的讨论。我们想聊聊，怎样让记录变得更加轻松，让大家能够把注意力放回到交流本身。\n\n说话人 2\n是的。比起记录每一个字，更重要的是保留有价值的观点。在整理完文稿之后，我们还可以重新回顾这些想法。\n\n说话人 1\n接下来，我们会从使用场景出发，梳理具体需求，再一起确定下一步的行动。';function persist(){localStorage.setItem('tingshu',JSON.stringify(data.filter(item=>!item.pendingSubmission&&!item.cloudId)))}
+const recordIcons = {
+  rename: '<path d="m13.5 6.5 4 4M4 20l1-5L15.5 4.5a2.8 2.8 0 0 1 4 4L9 19l-5 1Zm0 0h16"/>',
+  export: '<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',
+  delete: '<path d="M4 7h16M9 7V4h6v3m3 0-1 12a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1L6 7m4 4v5m4-5v5"/>'
+};
+
+function recordAction(icon, label, action) {
+  const button = document.createElement('button');
+  button.className = 'iconbutton';
+  button.type = 'button';
+  button.title = label;
+  button.setAttribute('aria-label', label);
+  button.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + recordIcons[icon] + '</svg>';
+  button.onclick = action;
+  return button;
+}
+
+function submittedAt(item){return Number(item.createdAt)||Number(item.transcribedAt)||(typeof item.id==='number'&&item.id>=1e12?item.id:0)}
+function recordStatus(item){
+ if(item.pendingSubmission&&item.error&&!item.submissionUncertain)return {kind:'failed',label:'提交失败',hint:'文件尚未提交成功，可重新提交。',retry:true};
+ if(item.pendingSubmission)return {kind:item.submissionUncertain?'uncertain':'uploading',label:item.submissionUncertain?'提交待确认':item.submissionStatus||'上传中',hint:item.submissionUncertain?'正在确认任务是否收到，请勿重复提交。':'文件正在上传，请稍候。'};
+ const state=item.cloudState||(item.processing?'transcribing':item.error?'failed':'completed');
+ const originalReady=getVersion(item,0)?.status==='completed';
+ if(state==='failed')return {kind:'failed',label:originalReady?'润色失败 · 原文可用':'转写失败',hint:originalReady?'原文已保留，可重试润色。':'音频已保留，可重试转写。',retry:true};
+ if(state==='completed'&&[1,2].some(level=>getVersion(item,level)?.status==='failed'))return {kind:'partial',label:'已完成 · 部分润色失败',hint:'原文可查看，可重试未完成的润色。',retry:true};
+ return {kind:state,label:({queued:'排队中',transcribing:'转写中',polishing:'润色中 · 原文可看',completed:'已完成'})[state]||'已保存',hint:({queued:'任务已收到，无需重复提交。',transcribing:'正在识别音频，完成后自动显示。',polishing:'原文已生成，正在整理润色版本。'})[state]||''};
+}
+async function retryRecord(item,button){
+ if(!item.cloudId){
+  const job=jobs.find(job=>job.item===item);
+  if(!job?.file){showImport();notify('请重新选择原文件');return}
+  if(submittingFile){notify('有文件正在上传，请稍后再试');return}
+  if(job===recordImportJob){await submitLocalRecording();return}
+  if(button)button.disabled=true;
+  submittingFile=true;activeBatch=[job];Object.assign(item,{processing:true,error:false,failure:'',submissionStatus:'等待上传'});render();
+  try{await upload(job.file,job)}finally{submittingFile=false;render()}
+  return;
+ }
+ if(item.attempts>=4){showImport();notify('重试次数已用完，请重新上传文件');return}
+ if(button)button.disabled=true;
+ try{const response=await apiJSON('/api/jobs/'+item.cloudId+'/retry',{method:'POST'});mergeCloudJob(response.job);render();notify('已加入重试队列')}catch(error){notify(error.message);if(button)button.disabled=false}
+}
+function recordDate(item) {
+  const value = submittedAt(item)||null;
+  const date = new Date(value);
+  if (value === null || Number.isNaN(date.getTime())) {
+    const label = document.createElement('span');
+    label.textContent = item.date || '日期未知';
+    return label;
+  }
+  const stamp = document.createElement('time');
+  const pad = number => String(number).padStart(2, '0');
+  stamp.dateTime = date.toISOString();
+  stamp.textContent = pad(date.getMonth() + 1) + '-' + pad(date.getDate()) + ' ' + pad(date.getHours()) + ':' + pad(date.getMinutes());
+  stamp.title = '提交时间';
+  stamp.className='submissionTime';
+  stamp.textContent='提交于 '+stamp.textContent;
+  return stamp;
+}
+
+function searchableText(item){return [item.name,item.duration,item.text,item.original?.text,item.taskSummary?.text,item.summary,...Object.values(item.versions||{}).map(v=>v.text),...Object.values(item.summaries||{}).map(v=>v.text)].filter(Boolean).join('\n').toLowerCase()}
+function render(q = document.querySelector('.search').value) {
+  const matches = data.filter(item =>
+    (scope === 'trash' ? item.deleted : !item.deleted) &&
+    (scope !== 'star' || item.star) &&
+    (!['meeting', 'interview'].includes(scope) || item.group === scope) &&
+    (type === 'all' || type === item.kind) &&
+    searchableText(item).includes(q.toLowerCase())
+  );
+  matches.sort((a,b)=>submittedAt(b)-submittedAt(a));
+  document.getElementById('count').textContent = matches.length + ' 个文件';
+  rows.replaceChildren();
+  for (const item of matches) {
+    const card = document.createElement('article');
+    card.className = 'filecard';
+
+    const heading = document.createElement('header');
+    const name = document.createElement('button');
+    name.type = 'button';
+    name.className = 'fileTitle';
+    name.textContent = item.name + (item.star ? ' ☆' : '');
+    name.title = item.name;
+    name.onclick = () => openDoc(item.id);
+
+    const actions = document.createElement('div');
+    actions.className = 'fileActions hoverActions';
+    const removeButton = recordAction('delete', '删除记录', () => deleteRecord(item));
+    removeButton.disabled = !!item.processing;
+    actions.append(
+      recordAction('rename', '重命名', () => openRename(item)),
+      recordAction('export', '导出文稿', () => openExport(item)),
+      removeButton
+    );
+    heading.append(name, actions);
+
+    const excerpt = document.createElement('p');
+    excerpt.textContent = item.text || (!item.upload ? sample : item.failure || '等待转写');
+    const footer = document.createElement('footer');
+    const detail = document.createElement('span');
+    const status=recordStatus(item);
+    const badge=document.createElement('span');badge.className='recordStatus '+status.kind;badge.textContent=status.label;badge.setAttribute('role','status');
+    const duration=document.createElement('span');duration.className='recordDuration';duration.textContent='时长 '+(item.duration||'待检测');
+    detail.className='recordMetrics';detail.append(duration,badge);
+    footer.append(detail,recordDate(item));
+    card.append(heading,excerpt,footer);
+    if(status.hint||status.retry){const line=document.createElement('div');line.className='recordStateHint';const hint=document.createElement('span');hint.textContent=status.hint;line.append(hint);if(status.retry){const retry=document.createElement('button');retry.type='button';retry.className='recordRetry';retry.textContent=item.pendingSubmission?'重新提交':item.attempts>=4?'重新上传':'重试';retry.onclick=()=>retryRecord(item,retry);line.append(retry)}card.append(line)}
+    if (item.expiresAt) {
+      const expiry = document.createElement('small');
+      expiry.textContent = '保存至 ' + new Date(item.expiresAt).toLocaleDateString('zh-CN');
+      card.append(expiry);
+    }
+    rows.append(card);
+  }
+  if (!matches.length) {
+    const empty=document.createElement('div');empty.className='recordEmpty';empty.setAttribute('role','status');
+    empty.textContent=q?'没有找到匹配的记录。':cloudSyncError?'记录暂时加载失败，已提交的任务仍在后台处理。':!cloudLastSynced?'正在加载你的记录…':'还没有记录，上传一份音视频就能开始。';
+    if(cloudSyncError){const retry=document.createElement('button');retry.className='recordRetry';retry.textContent='重新加载';retry.onclick=()=>{void syncCloudJobs()};empty.append(retry)}
+    rows.append(empty);
+  }
+}
+
+let renameTarget;
+let renamePendingTarget=null;
+function openRename(item,pendingFile=null) {
+  renamePendingTarget=pendingFile;
+  renameTarget = item;
+  renameInput.setCustomValidity('');
+  renameInput.value = splitMediaName(item.name).base;
+  renameSuffixHint.textContent=splitMediaName(item.name).suffix?'文件格式 '+splitMediaName(item.name).suffix+' 将保留':'';
+  renameDialog.showModal();
+  renameInput.select();
+}
+
+function saveRecordName(event) {
+  event.preventDefault();
+  const name = renameInput.value.trim();
+  if (!name) {
+    renameInput.setCustomValidity('请输入文件名称');
+    renameInput.reportValidity();
+    return;
+  }
+  const suffix=splitMediaName(renameTarget.name).suffix;
+  renameTarget.name = (suffix&&name.toLowerCase().endsWith(suffix.toLowerCase())?name.slice(0,-suffix.length):name)+suffix;
+  if(renamePendingTarget){pendingNames.set(renamePendingTarget,renameTarget.name);renamePendingTarget=null;renameDialog.close();paintImport();notify('上传名称已修改');return;}
+  persist();
+  void saveCloudItem(renameTarget);
+  if (current === renameTarget) document.getElementById('filename').textContent = renameTarget.name;
+  renameDialog.close();
+  render();
+}
+
+
+function splitMediaName(name){const match=name.match(/^(.*)(\.[^.]+)$/);return match&&mediaExtensions.includes(match[2].slice(1).toLowerCase())?{base:match[1],suffix:match[2]}:{base:name,suffix:''}}
+let exportTarget;
+function sharedSummary(item){
+ if(item.taskSummary)return item.taskSummary;
+ const entries=Object.values(item.summaries||{});
+ return entries.filter(s=>s.state==='completed').sort((a,b)=>(b.createdAt||0)-(a.createdAt||0))[0]||entries.find(s=>s.state==='processing')||entries[0];
+}
+
+let exportContents;
+function openExport(item) {
+  exportTarget = item;
+  exportVersion.value = String(item.selectedVersion || 0);
+  refreshExport();
+  exportDialog.showModal();
+}
+function refreshExport() {
+  const item = exportTarget;
+  const selected = Number(exportVersion.value);
+  const version = getVersion(item, selected);
+  const hasDraft = editor.open && editing && current === item;
+  const transcript = (version?.text ?? (item.upload ? '' : sample.replace(/^\[\d{2}:\d{2}\]\s*/gm, ''))).trim();
+  exportContents = {
+    plain: hasDraft ? '' : transcript,
+    summary: sharedSummary(item)?.text?.trim() || item.summary?.trim() || ''
+  };
+  document.getElementById('exportName').textContent = item.name;
+  exportVersionHint.textContent = version?.status === 'completed' ? '将导出「' + versionLabels[selected] + '」' + (version.edited ? '的已编辑内容。' : '。') : '这个版本尚未就绪，请先选择其他版本。';
+  for (const option of exportVersion.options) option.textContent = option.value + ' · ' + versionLabels[Number(option.value)] + (getVersion(item, Number(option.value))?.status === 'completed' ? '' : '（未就绪）');
+  for (const button of exportDialog.querySelectorAll('[data-export]')) {
+    const kind = button.dataset.export;
+    button.disabled = !exportContents[kind];
+    const hint = button.querySelector('small');
+    if (!button.disabled) hint.textContent = kind === 'summary' ? 'Markdown' : 'TXT';
+    else if (kind === 'summary') hint.textContent = '请先生成智能总结';
+    else if (hasDraft) hint.textContent = '请先保存或取消文稿编辑';
+    else hint.textContent = '此记录没有可导出的文稿';
+  }
+}
+
+function exportRecord(kind) {
+  const contents = exportContents[kind];
+  if (!contents) return;
+  const ext = kind === 'summary' ? 'md' : 'txt';
+  const labels = {plain: '逐字稿', summary: '智能总结'};
+  const name = exportTarget.name.replace(/[\\/:*?"<>|\x00-\x1f]/g, '_');
+  const suffix = name.split('.').pop().toLowerCase();
+  const basename = name.includes('.') && mediaExtensions.includes(suffix) ? name.slice(0, -(suffix.length + 1)) : name;
+  const url = URL.createObjectURL(new Blob([contents], {type: kind === 'summary' ? 'text/markdown;charset=utf-8' : 'text/plain;charset=utf-8'}));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = (basename || 'LazyPeer') + '-' + (versionLabels[Number(exportVersion.value)] + '-') + labels[kind] + '.' + ext;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  exportDialog.close();
+}
+
+function view(s,b){scope=s;document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');sectiontitle.firstChild.textContent=b.textContent.trim().slice(1).trim()+' ';render()}function filter(t,b){type=t;document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active');render()}function openDoc(id){if(editing)endEdit(false);replacePanel.hidden=true;current=data.find(x=>x.id===id);projectVersion(current);noteSearch.hidden=true;noteSearch.value="";document.getElementById("filename").textContent=current.name;text.value=current.text??(current.upload?'暂无转写内容':sample);player.style.display=urls[id]?'block':'none';player.src=urls[id]||'';renderSegments();renderSummary();restoreAudio(id);editor.showModal();if(current.cloudId)void refreshJobDetail(current)}function save(){current.text=text.value;persist();void saveCloudItem(current);notify('文稿已保存')}text.oninput=()=>{current.text=text.value;persist()};function star(){current.star=!current.star;persist();render();notify(current.star?'已加入星标':'已取消星标')}function notify(s){toast.textContent=s;toast.style.display='block';setTimeout(()=>toast.style.display='none',2500)}
+function clock(t){return Math.floor(t/60).toString().padStart(2,'0')+':'+Math.floor(t%60).toString().padStart(2,'0')}
+function wav(samples,rate){let buffer=new ArrayBuffer(44+samples.length*2),v=new DataView(buffer);function str(o,s){for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))}str(0,'RIFF');v.setUint32(4,36+samples.length*2,true);str(8,'WAVE');str(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);str(36,'data');v.setUint32(40,samples.length*2,true);samples.forEach((s,i)=>v.setInt16(44+i*2,Math.max(-1,Math.min(1,s))*32767,true));return new Blob([buffer],{type:'audio/wav'})}
+function audioStore(op,id,file){return new Promise((resolve,reject)=>{let r=indexedDB.open('tingshu-audio',1);r.onupgradeneeded=()=>r.result.createObjectStore('files');r.onerror=()=>reject(Error('无法保存音频'));r.onsuccess=()=>{let db=r.result;let tx=db.transaction('files',op==='put'?'readwrite':'readonly');let q=op==='put'?tx.objectStore('files').put(file,id):tx.objectStore('files').get(id);let result;q.onsuccess=()=>result=q.result;tx.oncomplete=()=>{db.close();resolve(result)};tx.onerror=()=>{db.close();reject(Error('音频本地存储失败'))}}})}
+
+async function relink(f){if(!f)return;urls[current.id]=URL.createObjectURL(f);player.src=urls[current.id];player.style.display='block';await audioStore('put',current.id,f);renderSegments()}
+function speakerLabel(segment) {
+  if (segment.speaker == null || segment.speaker === '') return '';
+  const value = String(segment.speaker).match(/^(?:speaker[_ -]*)?(\d+)$/i);
+  return value ? '说话人 ' + Number(value[1]) : String(segment.speaker);
+}
+function createWorkingMask(kind){
+ const mask=document.createElement('div');mask.className='workingMask';mask.setAttribute('role','status');mask.setAttribute('aria-live','polite');
+ const card=document.createElement('div');card.className='workingCard';
+ const icon=document.createElement('span');icon.className='workingIcon';icon.textContent='☕';icon.setAttribute('aria-hidden','true');
+ const title=document.createElement('strong');title.textContent=kind==='summary'?'搭子正在划重点':kind==='polish'?'搭子正在整理这一版':'搭子正认真听着呢';
+ const message=document.createElement('p');message.textContent=kind==='summary'?'总结中，你先喝口水，歇一小会儿。':kind==='polish'?'文稿整理中，你先伸个懒腰。':'转写中，你先伸个懒腰，交给搭子。';
+ const dots=document.createElement('span');dots.className='workingDots';dots.textContent='● ● ●';dots.setAttribute('aria-hidden','true');
+ card.append(icon,title,message,dots);
+ if(kind!=='summary'&&typeof current!=='undefined'&&current?.cloudId){
+  if(current.cloudState==='queued'){title.textContent='搭子正在排队接单';message.textContent='文件已收到，轮到后会先生成原文。'}
+  const status=document.createElement('p');status.className='taskWaitStatus';status.textContent=taskWaitText();card.append(status);
+ }
+ mask.append(card);return mask;
+}
+function taskWaitText(){
+ const start=current.processingInfo?.startedAt||current.transcribedAt||Date.now();
+ const seconds=Math.max(0,Math.floor((Date.now()-start)/1000));
+ return (current.cloudState==='queued'?'排队等待 ':'当前阶段已等待 ')+seconds+' 秒 · 任务 '+current.cloudId.slice(0,8)+(seconds>=300?'。处理较慢，音频已保留，无需重复上传。':'');
+}
+function updateTaskWait(){if(current?.cloudId){const status=document.querySelector('#segments .taskWaitStatus');if(status)status.textContent=taskWaitText();}}
+function speakerTurns(segments){
+ const turns=[],hasIdentifiedSpeaker=segments.some(segment=>speakerLabel(segment));
+ segments.forEach((segment,index)=>{
+  const label=speakerLabel(segment),previous=turns[turns.length-1];
+  const sameSpeaker=previous&&((label&&previous.label===label)||(!label&&!hasIdentifiedSpeaker));
+  const last=previous?.parts.at(-1)?.segment;
+  const duration=previous?Math.max(0,last.end-previous.start):0;
+  const length=previous?previous.parts.reduce((sum,part)=>sum+part.segment.text.length,0):0;
+  const sentenceEnd=last&&/[。！？!?；;][”’\"']?$/.test(last.text.trim());
+  // Only split at native ASR boundaries; never invent timestamps within a sentence.
+  const paragraphBreak=sameSpeaker&&((segment.start-last.end>=2&&(duration>=12||length>=100))||(duration>=28&&sentenceEnd)||(length>=220&&sentenceEnd)||duration>=55||length>=360);
+  if(sameSpeaker&&!paragraphBreak){previous.parts.push({segment,index});previous.start=Math.min(previous.start,segment.start);previous.end=Math.max(previous.end,segment.end)}
+  else turns.push({label,start:segment.start,end:segment.end,parts:[{segment,index}]});
+ });
+ return turns;
+}
+function renderSegments() {
+  if (editing) return;
+  const box = document.getElementById('segments');
+  box.replaceChildren();
+  updateVersionControl();
+  const segs = current.segments || [];
+  const content=getVersion(current)?.text??current.text??'';
+  const emptyResult=getVersion(current)?.status==='completed'&&!content.trim();
+  const ready = getVersion(current)?.status === 'completed'&&!emptyResult;
+  retryRecognition.hidden = !current.cloudId || !!current.processing || (!current.failure&&!emptyResult);
+  const hint = document.getElementById('alignmentHint');
+  hint.hidden = !ready;
+  hint.textContent = !ready ? '' : segs.length
+    ? '点击文稿中的任意句子，回听对应音频' + (!urls[current.id] ? ' · 请重新关联原音频' : '')
+    : '文稿已就绪。';
+  if(emptyResult){box.setAttribute('aria-busy','false');box.textContent='本次没有识别到有效文字，录音已保留。可稍后重试。';return}
+  if (!ready) {
+    // One status sentence above; a silent placeholder keeps this region calm.
+    const placeholder = document.createElement('div');
+    placeholder.className = 'transcriptPlaceholder';
+    placeholder.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < 3; i++) placeholder.append(document.createElement('i'));
+    box.append(placeholder);
+    const busy=!!current.processing||!!current.pendingSubmission;box.setAttribute('aria-busy',String(busy));
+    if(busy)box.append(createWorkingMask(current.cloudState==='polishing'?'polish':'asr'));
+    else box.textContent=versionMessage(current);
+    return;
+  }
+  box.setAttribute('aria-busy','false');
+  if(!segs.length){box.append(markedText(content,noteSearch.value));return}
+  const showSpeakerLabels=new Set(segs.map(speakerLabel).filter(Boolean)).size>1;
+  for(const turn of speakerTurns(segs)){
+    const section=document.createElement('section');section.className='speakerTurn';
+    section.hidden=!!noteSearch.value&&!turn.parts.some(({segment})=>segment.text.toLowerCase().includes(noteSearch.value.toLowerCase()));
+    const meta=document.createElement('div');meta.className='turnMeta';
+    if(showSpeakerLabels&&turn.label){const badge=document.createElement('strong');badge.className='segmentSpeaker';badge.textContent=turn.label;meta.append(badge)}
+    meta.hidden=!showSpeakerLabels;section.append(meta);
+    const paragraph=document.createElement('div');paragraph.className='turnText';
+    for(const {segment,index} of turn.parts){
+      const sentence=document.createElement('span');sentence.className='segment';sentence.tabIndex=0;
+      sentence.setAttribute('role','button');sentence.setAttribute('data-segment-index',String(index));
+      sentence.title='点击回听对应音频';
+      const visibleText=segment.text.trim();
+      const previousText=turn.parts[turn.parts.findIndex(part=>part.index===index)-1]?.segment.text.trim()||'';
+      if(/[\p{Script=Latin}\p{N}]$/u.test(previousText)&&/^[\p{Script=Latin}\p{N}]/u.test(visibleText))paragraph.append(document.createTextNode(' '));
+      sentence.append(markedText(visibleText,noteSearch.value));
+      sentence.hidden=!!noteSearch.value&&!segment.text.toLowerCase().includes(noteSearch.value.toLowerCase());
+      sentence.onkeydown=event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();sentence.click()}};
+      sentence.onclick=()=>{if(!urls[current.id]){notify('请先重新关联原音频');return}player.currentTime=segment.start;player.play().catch(()=>notify('请点击播放器开始播放'))};
+      paragraph.append(sentence);
+    }
+    section.append(paragraph);box.append(section);
+  }
+}
+player.ontimeupdate=()=>{const segs=current?.segments||[];document.querySelectorAll('#segments .segment[data-segment-index]').forEach(element=>{const segment=segs[Number(element.getAttribute('data-segment-index'))];element.classList.toggle('active',!!segment&&player.currentTime>=segment.start&&player.currentTime<segment.end)})};editor.addEventListener('close',()=>player.pause());
+
+function closeFindPanel(){replacePanel.hidden=true;noteSearch.value='';findTerm.value='';findCount.textContent='';renderSegments()}
+function showNoteTool(tool){
+  const panel=replacePanel;
+  const wasHidden=panel.hidden;
+  replacePanel.hidden=true;
+  panel.hidden=!wasHidden;
+  if(wasHidden)panel.querySelector('input,select').focus();else closeFindPanel();
+}
+async function copyNote(){
+  if (!text.value) { notify('这个版本尚未就绪'); return; }
+  try{await navigator.clipboard.writeText(text.value);notify('已复制文稿')}
+  catch{notify('无法访问剪贴板，请使用导出')}
+}
+function literalPattern(term){return new RegExp(term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi')}
+function markedText(value,term){const fragment=document.createDocumentFragment();if(!term){fragment.append(document.createTextNode(value));return fragment}let offset=0;for(const match of value.matchAll(literalPattern(term))){fragment.append(document.createTextNode(value.slice(offset,match.index)));const mark=document.createElement('mark');mark.textContent=match[0];fragment.append(mark);offset=match.index+match[0].length}fragment.append(document.createTextNode(value.slice(offset)));return fragment}
+let findCursor=-1;
+function nextFind(){const matches=[...document.querySelectorAll('#segments mark')];if(!matches.length)return;findCursor=(findCursor+1)%matches.length;matches[findCursor].scrollIntoView({block:'center'});findCount.textContent='第 '+(findCursor+1)+' / '+matches.length+' 处'}
+function previewFind(){findCursor=-1;noteSearch.value=findTerm.value;renderSegments();const term=findTerm.value;const count=term?[...(current.segments?.length?current.segments.map(s=>s.text).join('\n'):current.text||'').matchAll(literalPattern(term))].length:0;findCount.textContent=term?'找到 '+count+' 处匹配':'';replaceAllButton.disabled=!count;return count}
+function replaceNote(event){
+  event.preventDefault();
+  const term=findTerm.value;
+  if(!term)return;
+  if (getVersion(current)?.status !== 'completed') { notify('这个版本尚未就绪'); return; }
+  const count=previewFind();if(!count)return;if(!confirm('将当前版本中的「'+term+'」共 '+count+' 处替换为「'+replaceTerm.value+'」，确认替换吗？'))return;
+  const parts=current.segments?.length?current.segments:[{text:text.value}];
+  let matches=0;
+  for(const part of parts){
+    part.text=part.text.replace(literalPattern(term),()=>{matches++;return replaceTerm.value});
+  }
+  if(!matches){notify('未找到匹配文字');return}
+  text.value=parts.map(part=>part.text).join('\n');
+  current.text=text.value;
+  persist();
+  renderSegments();
+  render();
+  void saveCloudItem(current);
+  noteSearch.value='';findCount.textContent='已替换 '+matches+' 处';renderSegments();notify('已替换 '+matches+' 处');
+}
+
+let lastSummaryRender='';
+const summaryPending=new Set();
+const summaryErrors=new Map();
+function renderSummary(){
+  const entry=sharedSummary(current);current.summary=entry?.state==='completed'?entry.text:!entry?current.summary||'':'';
+  const elapsed=entry?.state==='processing'&&entry.startedAt?Math.max(0,Math.floor((Date.now()-entry.startedAt)/1000)):0;
+  const signature=JSON.stringify([current.id,entry,current.summary,Math.floor(elapsed/3),summaryPending.has(current.id)]);if(signature===lastSummaryRender)return;lastSummaryRender=signature;
+  summaryBody.replaceChildren();summaryBody.setAttribute('aria-busy',String(entry?.state==='processing'||summaryPending.has(current.id)));
+  if(entry?.state==='processing'||summaryPending.has(current.id)){const mask=createWorkingMask('summary');if(entry?.startedAt){const status=document.createElement('p');status.textContent='已等待 '+elapsed+' 秒'+(elapsed>=45?' · 服务响应较慢，搭子还在等结果。':'');status.setAttribute('role','status');mask.children[0].append(status)}summaryBody.append(mask);return}
+  if(current.summary){
+    const paper=document.createElement('article');
+    paper.className='summaryPaper';
+    let section=paper,group=paper;
+    function inline(element,value){for(const part of value.split(/(\*\*.*?\*\*)/g)){if(part.startsWith('**')&&part.endsWith('**')){const strong=document.createElement('strong');strong.textContent=part.slice(2,-2);element.append(strong)}else element.append(document.createTextNode(part))}}
+    for(const raw of current.summary.split('\n')){
+      const line=raw.trim();if(!line||line.startsWith('```'))continue;
+      const heading=line.match(/^#{1,4}\s+(.+)$/);
+      if(heading){section=document.createElement('section');section.className='summarySection';const title=document.createElement('h3');inline(title,heading[1]);section.append(title);paper.append(section);group=section;continue}
+      const content=line.replace(/^(?:[-*+]\s+|\d+[.)、]\s+)/,'');
+      const topic=content.match(/^\*\*(.+?)\*\*[:：]?$/);
+      if(topic){group=document.createElement('div');group.className='summaryGroup';const title=document.createElement('h4');title.textContent=topic[1].replace(/[:：]$/,'');group.append(title);section.append(group);continue}
+      const paragraph=document.createElement('p');paragraph.className='summaryPoint';inline(paragraph,content);group.append(paragraph);
+    }
+    summaryBody.append(paper);
+  }
+  const rawError=entry?.error||summaryErrors.get(current.id);
+  const error=rawError&&/timeout|timed out|aborted/i.test(rawError)?'总结服务响应超时，文稿已保存，请稍后重试总结。':rawError;
+  if(error||!current.summary){
+    const empty=document.createElement('div');
+    empty.className='summaryEmpty';
+    const description=document.createElement('p');
+    description.textContent=error||'从逐字稿提炼内容概览、关键要点和待办事项。';
+    const button=document.createElement('button');
+    button.className='mint';
+    button.textContent=error?'重试':'生成总结';
+    button.onclick=generateSummary;
+    empty.append(description,button);
+    summaryBody.append(empty);
+  }
+}
+async function generateSummary(regenerate=false){
+ const item=current,key=item.id;
+ if(!item.cloudId||getVersion(item,0)?.status!=='completed'){notify('请先等待原文生成');return}
+ if(summaryPending.has(key))return;
+ summaryPending.add(key);renderSummary();
+ try{const response=await apiJSON('/api/jobs/'+item.cloudId+'/summary',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({regenerate:regenerate===true})});mergeCloudJob(response.job)}catch(error){notify(error.message)}
+ finally{summaryPending.delete(key);if(current?.id===item.id)renderSummary()}
+}
+async function copySummary(){
+  if(!current.summary){notify('请先生成总结');return}
+  try{await navigator.clipboard.writeText(current.summary);notify('已复制总结')}
+  catch{notify('无法访问剪贴板')}
+}
+function continuousText(value){return value.replace(/\s*\r?\n\s*/g,' ').trim()}
+function redistributeEdit(segments,updated){
+  const originals=segments.map(segment=>continuousText(segment.text));
+  const original=originals.join(' ');
+  if(original===updated)return;
+  let prefix=0;
+  while(prefix<original.length&&prefix<updated.length&&original[prefix]===updated[prefix])prefix++;
+  let suffix=0;
+  while(suffix<original.length-prefix&&suffix<updated.length-prefix&&original.at(-1-suffix)===updated.at(-1-suffix))suffix++;
+  const oldEnd=original.length-suffix;
+  const inserted=updated.slice(prefix,updated.length-suffix);
+  let start=0;
+  let placed=false;
+  segments.forEach((segment,index)=>{
+    const value=originals[index];
+    const end=start+value.length;
+    if(end>=prefix&&start<=oldEnd){
+      const left=value.slice(0,Math.max(0,prefix-start));
+      const right=value.slice(Math.max(0,oldEnd-start));
+      segment.text=left+(!placed?inserted:'')+right;
+      placed=true;
+    }
+    start=end+1;
+  });
+}
+let editing=false;
+function beginEdit(){
+  if(getVersion(current)?.status!=='completed'||editing)return;
+  editing=true;
+  updateVersionControl();
+  noteSearch.hidden=true;
+  noteTools.hidden=true;replacePanel.hidden=true;
+  editActions.hidden=false;
+  const box=document.getElementById('segments');
+  box.replaceChildren();
+  const parts=[continuousText(text.value)];
+  for(const part of parts){
+    const field=document.createElement('textarea');
+    field.className='editPart';
+    field.value=part;
+    field.setAttribute('aria-label','编辑文稿段落');
+    box.append(field);
+    const fit=()=>{field.style.height='auto';field.style.height=field.scrollHeight+2+'px'};
+    field.oninput=fit;
+    fit();
+  }
+  box.querySelector('textarea')?.focus();
+}
+function endEdit(commit){
+  if(!editing)return;
+  if(commit){
+    const parts=Array.from(document.querySelectorAll('#segments .editPart'),field=>field.value);
+    if(current.segments?.length)redistributeEdit(current.segments,parts[0]);
+    text.value=parts.join('\n');
+    save();
+  }
+  editing=false;
+  noteTools.hidden=false;
+  editActions.hidden=true;
+  noteSearch.value='';
+  renderSegments();
+  editToggle.focus();
+}
+editor.addEventListener('close',()=>endEdit(false));
+let pending=[],jobs=[],importMode=false,recorder;
+const pendingNames=new WeakMap();
+function pendingFileName(file){return pendingNames.get(file)||file.name}
+function showImport(){setImportMode(false);if(!importer.open)importer.showModal()}
+function setImportMode(mode){importMode=mode;selectPane.hidden=mode;historyPane.hidden=!mode;paintImport()}
+
+function paintImport(){paintProgress();queue.hidden=!pending.length;drop.classList.toggle('compact',!!pending.length);queueCount.textContent=importMode?'':'共（'+pending.length+'/20）个文件';historyToggle.textContent=importMode?'继续导入':'导入记录';submitImport.textContent=importMode?'收起':'提交';submitImport.disabled=!importMode&&!pending.length;queue.replaceChildren();importHistory.replaceChildren();pending.forEach((f,i)=>entry(queue,f,(f.size/1_000_000).toFixed(1)+' MB','移除',()=>{pending.splice(i,1);paintImport()}));const previous=data.filter(x=>x.upload&&!x.deleted&&!jobs.some(j=>j.item===x));for(const j of jobs)if(!j.item?.deleted)entry(importHistory,j.item||j.file,j.state==='上传中'?j.progress+'% · 上传中':j.item?.failure||j.item?.duration||j.state,j.item?'打开文件':'',()=>{importer.close();openDoc(j.item.id)},j.state==='上传中'?j.progress:0);for(const x of previous)entry(importHistory,x,x.duration,'打开文件',()=>{importer.close();openDoc(x.id)});if(!importHistory.children.length)importHistory.textContent='暂无导入记录'}
+function entry(parent,file,meta,action,click,progress=0){
+ const row=document.createElement('div');row.className='queueitem';
+ const icon=document.createElement('i');icon.className='queueMediaIcon';icon.setAttribute('aria-hidden','true');icon.innerHTML='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 10v4m4-7v10m4-13v16m4-13v10m4-7v4"/></svg>';
+ const body=document.createElement('div');const isPending=parent===queue;
+ const name=document.createElement(isPending?'button':'strong');name.textContent=isPending?pendingFileName(file):file.name;
+ if(isPending){name.type='button';name.className='queueFileName';name.title='点击修改上传名称';name.setAttribute('aria-label','重命名上传文件：'+pendingFileName(file));name.onclick=()=>openRename({name:pendingFileName(file)},file);const edit=document.createElement('span');edit.className='queueRenameHint';edit.textContent=' ✎';name.append(edit)}
+ const sub=document.createElement('small');sub.textContent=meta;body.append(name,sub);row.append(icon,body);
+ if(action){const button=document.createElement('button');button.className='secondary';button.textContent=action;button.onclick=click;row.append(button)}parent.append(row);
+}
+
+const mediaExtensions = 'avi mp4 mpg mlv mpe mov asf wmv rm rmvb mts flv mpeg webm mkv 3gp ts m4v m4a mp3 wma aac flac wav ogg opus aiff alac oga amr'.split(' ');
+const maxDurationSeconds = 3600;
+const mediaAccept = ['audio/*', 'video/*', ...mediaExtensions.map(ext => '.' + ext)].join(',');
+heroFile.accept = file.accept = mediaAccept;
+document.getElementById('supportedFormats').textContent = mediaExtensions.map(ext=>ext.toUpperCase()).join(' · ');
+
+function mediaFileError(input) {
+  if (!input.size) return '文件为空';
+  const extension = input.name.split('.').pop().toLowerCase();
+  if (!mediaExtensions.includes(extension) && !/^(audio|video)\//i.test(input.type)) {
+    return '请选择支持的音视频格式';
+  }
+  return '';
+}
+
+function validMediaFiles(files) {
+  return Array.from(files).filter(input => {
+    const error = mediaFileError(input);
+    if (error) notify(input.name + '：' + error);
+    return !error;
+  });
+}
+
+function audioConversionWorker() {
+  self.onmessage = async ({data: {input, maxDuration}}) => {
+    const coreURL = 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd/ffmpeg-core.js';
+    let core;
+    try {
+      importScripts(coreURL);
+      core = await self.createFFmpegCore({
+        mainScriptUrlOrBlob: coreURL + '#' + btoa(JSON.stringify({wasmURL: coreURL.replace(/\.js$/, '.wasm')}))
+      });
+    } catch {
+      self.postMessage({error: '音频转换组件加载失败，请检查网络后重试'});
+      return;
+    }
+
+    function probe(path) {
+      const lines = [];
+      core.setLogger(({type, message}) => { if (type === 'stdout') lines.push(message); });
+      core.ffprobe('-v', 'error', '-show_entries', 'format=duration:stream=codec_type,duration', '-of', 'json', path);
+      core.reset();
+      // The WASM ffprobe wrapper reports -1 even when it emits valid JSON.
+      return lines.length ? JSON.parse(lines.join('\n')) : null;
+    }
+
+    try {
+      core.FS.writeFile('source', new Uint8Array(await input.arrayBuffer()));
+      const media = probe('source');
+      if (!media?.streams?.length) throw Error('无法读取此音视频文件，请检查文件是否损坏');
+      if (!media.streams.some(stream => stream.codec_type === 'audio')) throw Error('文件没有音轨');
+      const durations = [media.format?.duration, ...media.streams.map(stream => stream.duration)];
+      if (durations.some(duration => Number(duration) > maxDuration)) throw Error('单文件时长不能超过 1 小时');
+
+      core.setLogger(() => {});
+      const status = core.exec(
+        '-i', 'source', '-map', '0:a:0', '-vn', '-ac', '1', '-ar', '16000',
+        '-c:a', 'libmp3lame', '-b:a', '48k', '-t', String(maxDuration + 1), 'audio.mp3'
+      );
+      core.reset();
+      if (status !== 0) throw Error('无法解码此文件的音轨，请检查文件是否损坏');
+      core.FS.unlink('source');
+      // The MP3 duration can include a small amount of encoder padding.
+      const duration = Number(probe('audio.mp3')?.format?.duration);
+      if (!duration) throw Error('文件没有可转写的音频');
+      if (duration > maxDuration + 0.15) throw Error('单文件时长不能超过 1 小时');
+      const audio = core.FS.readFile('audio.mp3');
+      const parts = [];
+      self.postMessage({audio, parts, duration}, [audio.buffer, ...parts.map(part => part.audio.buffer)]);
+    } catch (error) {
+      self.postMessage({error: error.message || '音频转换失败'});
+    }
+  };
+}
+
+async function prepareAudio(input) {
+  const workerURL = URL.createObjectURL(new Blob(['(' + audioConversionWorker.toString() + ')()'], {type: 'text/javascript'}));
+  let worker;
+  let timeout;
+  try {
+    worker = new Worker(workerURL);
+    const {audio, parts, duration} = await new Promise((resolve, reject) => {
+      timeout = setTimeout(() => reject(Error('音频转换超时，请重试')), 360_000);
+      worker.onmessage = ({data}) => data.error ? reject(Error(data.error)) : resolve(data);
+      worker.onerror = () => reject(Error('音频转换失败，请重试'));
+      worker.postMessage({input, maxDuration: maxDurationSeconds});
+    });
+    const filename = input.name.replace(/\.[^.]+$/, '') + '.mp3';
+    return {
+      audio: new File([audio], filename, {type: 'audio/mpeg'}),
+      parts: parts.map(part => ({file: new File([part.audio], filename, {type: 'audio/mpeg'}), offset: part.offset})),
+      duration,
+    };
+  } finally {
+    clearTimeout(timeout);
+    worker?.terminate();
+    URL.revokeObjectURL(workerURL);
+  }
+}
+
+let consentAction, activeBatch=[];
+function setPageNavigation(page){for(const button of document.querySelectorAll('.top nav [data-page]')){if(button.dataset.page===page)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current')}}
+let heroDemoTimer;
+function playHeroDemo(){
+ const stage=document.getElementById('heroDemo'),output=document.getElementById('heroDemoText'),button=document.getElementById('heroReplay');
+ if(button.disabled)return;
+ const phrase='把那些来不及记下的话，变成随时找得到的文字。';
+ if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){output.textContent=phrase;return}
+ clearInterval(heroDemoTimer);button.disabled=true;output.textContent='';stage.classList.remove('is-playing');void stage.offsetWidth;stage.classList.add('is-playing');let n=0;
+ heroDemoTimer=setInterval(()=>{output.textContent=phrase.slice(0,++n);if(n>=phrase.length){clearInterval(heroDemoTimer);stage.classList.remove('is-playing');button.disabled=false;button.textContent='再看一遍'}},65);
+}
+function returnHomeFromDoc(){
+ if(editing)endEdit(true);
+ editor.close();home();
+ document.querySelector('.top nav [data-page="home"]')?.focus({preventScroll:true});
+}
+function returnRecordsFromDoc(){
+ if(editing)endEdit(true);
+ editor.close();
+ setPageNavigation('records');landing.hidden=true;document.getElementById('records').hidden=false;
+ render();document.querySelector('.top nav [data-page="records"]')?.focus({preventScroll:true});
+}
+editor.addEventListener('cancel',event=>{event.preventDefault();returnRecordsFromDoc()});
+function home(){setPageNavigation('home');landing.hidden=false;document.getElementById('records').hidden=true;window.scrollTo(0,0)}
+function records(){if(typeof recordingBusy==='function'&&recordingBusy()&&liveRecording?.phase!=='uploading'){notify('录音尚未结束，请先结束录音再离开');return}setPageNavigation('records');landing.hidden=true;document.getElementById('records').hidden=false;scope='all';render();void syncCloudJobs();window.scrollTo(0,0)}
+function mode(){home()}
+function consent(action){if(sessionStorage.getItem('lazypeer-guest-consent-v2'))action();else{consentAction=action;consentBox.showModal()}}
+function acceptConsent(){sessionStorage.setItem('lazypeer-guest-consent-v2','1');consentBox.close();consentAction?.();consentAction=null}
+
+heroFile.onchange=()=>{const selected=Array.from(heroFile.files);heroFile.value='';void quickUpload(selected).catch(()=>notify('无法打开提交窗口，请刷新页面后重试'))};heroDrop.tabIndex=0;heroDrop.setAttribute('aria-label','点击或拖入音视频文件');heroDrop.onclick=event=>{if(event.target.closest('button,details,a,input,label,.formats'))return;consent(()=>heroFile.click())};heroDrop.onkeydown=event=>{if(event.target===heroDrop&&(event.key==='Enter'||event.key===' ')){event.preventDefault();consent(()=>heroFile.click())}};heroDrop.ondragover=e=>e.preventDefault();heroDrop.ondrop=e=>{e.preventDefault();const files=Array.from(e.dataTransfer.files);consent(()=>quickUpload(files))};
+file.onchange=()=>{const selected=Array.from(file.files);file.value='';void addFiles(selected).catch(()=>notify('无法添加文件，请刷新页面后重试'))};drop.ondragover=e=>{e.preventDefault();drop.classList.add('drag')};drop.ondragleave=()=>drop.classList.remove('drag');drop.ondrop=e=>{e.preventDefault();drop.classList.remove('drag');addFiles(e.dataTransfer.files)};
+const cloudStates = {queued: '排队中', transcribing: '转写中', polishing: '润色中', completed: '已完成', failed: '转写失败'};
+let guestQuota = null;
+let cloudSyncing = false;
+let cloudRevision = 0;
+let cloudLastSynced = 0;
+let cloudSyncError=false;
+const detailRequests=new Set();
+let submittingFile = false;
+const dirtyCloudItems = new Set();
+
+async function apiJSON(path, options = {}) {
+  const response = await fetch(apiOrigin + path, {...options, signal: options.signal || AbortSignal.timeout(20000), credentials: 'same-origin'});
+  let body;
+  try { body = await response.json(); } catch { throw Error('服务响应异常，请稍后重试'); }
+  if (body.quota) updateQuota(body.quota);
+  if (!response.ok) throw Error(body.error || '操作失败，请重试');
+  return body;
+}
+
+function updateQuota(quota) {
+  guestQuota = quota;
+  guestAllowance.textContent = '今日剩余 ' + quota.remainingFiles + ' 次 · 每次最长 1 小时';
+  retentionHint.textContent = '免登录使用 · 记录与音频保存 ' + quota.retentionDays + ' 天';
+}
+
+function mergeCloudJob(job) {
+  const id = 'cloud-' + job.id;
+  const existing=data.find(item=>item.id===id||item.cloudId===job.id);
+  const pendingId=job.requestKey?'pending-'+job.requestKey:null;
+  const placeholder=job.requestKey?data.find(item=>item.pendingSubmission&&(item.requestKey===job.requestKey||item.id===pendingId)):null;
+  let item=(existing&&(current===existing||dirtyCloudItems.has(existing.id)))?existing:placeholder||existing;
+  if(!item){
+    const remembered=Number(localStorage.getItem('lp-version-'+job.id)||0);
+    item={id,cloudId:job.id,upload:true,kind:'audio',alignment:'verbose',selectedVersion:[0,1,2].includes(remembered)?remembered:0};
+    data.unshift(item);
+  }
+  if(placeholder){
+    if(item.selectedVersion==null)item.selectedVersion=existing?.selectedVersion||0;
+    if(current===placeholder||current===existing)current=item;
+    if(typeof exportTarget!=='undefined'&&(exportTarget===placeholder||exportTarget===existing))exportTarget=item;
+    for(const queued of jobs)if(queued.item===placeholder||queued.item===existing||queued.requestKey===job.requestKey)queued.item=item;
+    if(urls[placeholder.id]){urls[id]=urls[placeholder.id];delete urls[placeholder.id]}
+  }
+  if(!job.compact)item.detailLoaded=true;
+  item.id=id;item.cloudId=job.id;item.requestKey=job.requestKey||item.requestKey;
+  delete item.pendingSubmission;delete item.submissionStatus;delete item.submissionUncertain;
+  data=data.filter(row=>row===item||(row.id!==id&&(!pendingId||row.id!==pendingId)));
+  if(job.compact){
+    const keepSegments=(variant,previous)=>({...variant,segments:variant?.text===previous?.text?previous?.segments||[]:[]});
+    job={...job,versions:job.versions?Object.fromEntries(Object.entries(job.versions).map(([level,variant])=>[level,keepSegments(variant,item.versions?.[level])])):job.versions,
+      original:job.original?keepSegments(job.original,item.original):job.original,
+      segments:job.text===item.text?item.segments||[]:[]};
+  }
+  const previousText = item.text;
+  const previousSegments = JSON.stringify(item.segments || []);
+  const previousProcessing = item.processing;
+  const previousFailure = item.failure;
+  const preserveEdits = dirtyCloudItems.has(id) || (editing && current === item);
+  const draft = {
+    alignment: 'verbose', name: job.name, duration: clock(job.duration), text: job.text || '', segments: job.segments || [],
+    processing: ['queued', 'transcribing', 'polishing'].includes(job.state),
+    attempts:job.attempts, error: job.state === 'failed', failure: job.failure, cloudState: job.state, processingInfo:job.processingInfo,
+    expiresAt: job.expiresAt, createdAt: job.createdAt, transcribedAt: job.createdAt, original: job.original,
+    taskSummary: job.taskSummary, summaries: job.summaries, dialect: job.dialect, versions: job.versions, polishProgress: job.polishProgress, polish: job.polish, diarize: job.diarize, polishStatus: job.polishStatus, polishError: job.polishError,
+  };
+  if (preserveEdits) { delete draft.name; delete draft.text; delete draft.segments; }
+  Object.assign(item, draft);
+  if (!preserveEdits) projectVersion(item);
+  if (current === item && editor.open && !editing) {
+    text.value = item.text;
+    document.getElementById('filename').textContent = item.name;
+    if (previousText !== item.text || previousSegments !== JSON.stringify(item.segments || []) || (!item.text || !item.segments?.length) && (previousProcessing !== item.processing || previousFailure !== item.failure)) renderSegments();
+    else updateVersionControl();
+    renderSummary();
+  }
+  if (exportDialog.open && exportTarget === item) refreshExport();
+  if(typeof liveRecording!=='undefined'&&liveRecording?.requestKey&&liveRecording.requestKey===job.requestKey&&liveRecording.phase!=='submitted'){
+    recordImportJob=jobs.find(queued=>queued.requestKey===job.requestKey)||{item};void liveRecording.markSubmitted(job.requestKey);
+  }
+  return item;
+}
+
+async function refreshJobDetail(item){
+ if(!item.cloudId||detailRequests.has(item.cloudId))return;
+ detailRequests.add(item.cloudId);
+ try{const response=await apiJSON('/api/jobs/'+item.cloudId);mergeCloudJob(response.job);render()}
+ catch(error){console.warn('Task detail sync failed',error.name);if(current===item&&editor.open){const message=document.querySelector('#segments .taskWaitStatus');if(message)message.textContent='状态同步暂时中断，任务仍在后台处理，正在重连。'}}
+ finally{detailRequests.delete(item.cloudId)}
+}
+
+async function syncCloudJobs() {
+  if (cloudSyncing) return;
+  cloudSyncing = true;
+  try {
+    const revision = cloudRevision;
+    if(editor.open&&current?.cloudId)await refreshJobDetail(current);
+    const response = await apiJSON('/api/jobs?compact=1',{signal:AbortSignal.timeout(60000)});
+    if (revision !== cloudRevision) return;
+    const live = new Set(response.jobs.map(job => 'cloud-' + job.id));
+    data = data.filter(item => !item.cloudId || live.has(item.id) || dirtyCloudItems.has(item.id));
+    for (const job of response.jobs) mergeCloudJob(job);
+    cloudLastSynced = Date.now();cloudSyncError=false;
+    persist();
+    render();
+    for (const job of jobs) {
+      if (!job.item?.cloudId) continue;
+      job.state = cloudStates[job.item.cloudState] || job.state;
+    }
+    paintImport();
+    cloudConnection.textContent = '上传完成后可关闭页面，任务会继续处理。';
+  } catch(error) {
+    cloudSyncError=true;render();
+    console.warn('Task list sync failed',error.name);
+    cloudConnection.textContent = '记录同步暂时失败，已提交的任务会继续处理，正在自动重连。';
+  } finally { cloudSyncing = false; }
+}
+
+async function saveCloudItem(item) {
+  if (!item.cloudId) return;
+  const variant = getVersion(item);
+  if (item.versions && variant?.status === 'completed') Object.assign(variant, {text: item.text, segments: item.segments, edited: true});
+  dirtyCloudItems.add(item.id);
+  try {
+    await apiJSON('/api/jobs/' + item.cloudId, {
+      method: 'PATCH', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({name: item.name, ...(getVersion(item)?.status === 'completed' ? {text: item.text, segments: item.segments || [], version: item.selectedVersion || 0} : {})}),
+    });
+    cloudRevision++;
+    dirtyCloudItems.delete(item.id);
+  } catch (error) { notify('同步失败，修改仍保留在当前页面，请重新保存后再关闭'); }
+}
+
+async function deleteRecord(item) {
+  if (item.processing) return;
+  try {
+    if (item.cloudId) {
+      await apiJSON('/api/jobs/' + item.cloudId, {method: 'DELETE'});
+      data = data.filter(row => row !== item);
+    } else item.deleted = true;
+    persist();
+    render();
+    notify('记录已删除');
+  } catch (error) { notify(error.message); }
+}
+
+async function retryCurrentTranscription() {
+  const item = current;
+  if (item.processing) return;
+  if (!item.cloudId) {
+    notify('这是本机旧记录，请通过上传入口重新提交原文件');
+    return;
+  }
+  try {
+    const response = await apiJSON('/api/jobs/' + item.cloudId + '/retry', {method: 'POST'});
+    mergeCloudJob(response.job);
+    renderSegments();
+    render();
+  } catch (error) { notify(error.message); }
+}
+
+async function restoreAudio(id) {
+  if (urls[id]) return;
+  const item = data.find(item => item.id === id);
+  if (item?.cloudId) {
+    urls[id] = '/api/jobs/' + item.cloudId + '/audio';
+    if (current === item) {
+      player.src = urls[id];
+      player.style.display = 'block';
+      renderSegments();
+    }
+    return;
+  }
+  try {
+    const audio = await audioStore('get', id);
+    if (audio && current?.id === id) {
+      urls[id] = URL.createObjectURL(audio);
+      player.src = urls[id];
+      player.style.display = 'block';
+      renderSegments();
+    }
+  } catch {}
+}
+
+const versionLabels = ['原文', '轻度润色', '书面润色'];
+const versionDescriptions = ['保留识别原句，适合核对内容。', '整理标点与口头重复，保留原有表达。', '整理口语句式，让文稿更连贯、易读。'];
+function getVersion(item, level = item?.selectedVersion || 0) {
+  if (item?.versions) return item.versions[level];
+  if (level === 0) return {text: item?.text || '', segments: item?.segments || [], status: item?.text ? 'completed' : 'pending'};
+  return {status: 'missing'};
+}
+function projectVersion(item) {
+  if (!item.versions) return;
+  const variant = getVersion(item);
+  item.text = variant?.text || '';
+  item.segments = variant?.segments || [];
+}
+function versionMessage(item) {
+  const variant = getVersion(item);
+  return variant?.status === 'unavailable' ? variant.error : variant?.status === 'failed' ? Object.values(item.versions||{}).some(v=>v.status==='completed'&&v.text?.trim())?'这个版本暂未生成，已有版本可正常阅读和导出。':'本次转写未得到有效文字，录音已保留。'
+    : variant?.status === 'missing' ? '这是之前的记录，可以补齐润色版本，无需重新上传。'
+    : item.cloudState === 'transcribing' || !item.versions ? '正在转写音频，原文就绪后会自动显示。'
+    : item.polishProgress?.phase === 'retrying' ? '模型响应较慢，正在重试。原文可正常阅读和导出。'
+    : versionLabels[item.selectedVersion || 0] + '正在生成' + (item.polishProgress?.total ? '（已处理 ' + item.polishProgress.completed + '/' + item.polishProgress.total + ' 批）' : '') + '，你可以先查看原文。';
+}
+function updateVersionControl() {
+  if (!current) return;
+  for (const button of document.querySelectorAll('[data-version]')) {
+    const level = Number(button.dataset.version);
+    const status = getVersion(current, level)?.status;
+    button.setAttribute('aria-pressed', String(level === (current.selectedVersion || 0)));
+    button.disabled = editing;
+    button.textContent = level + ' · ' + versionLabels[level] + (status === 'pending' ? ' …' : status === 'failed' ? ' !' : '');
+    button.title = versionDescriptions[level] + (status === 'completed' ? '已就绪。' : status === 'unavailable' ? '原生接口待接通。' : status === 'failed' ? '暂未生成。' : '等待生成。');
+  }
+  const variant = getVersion(current);
+  retryVersions.hidden = !current.cloudId || current.processing || (current.selectedVersion||0)===0 || !['failed', 'missing'].includes(variant?.status) && variant?.source !== 'legacy-text-model';
+  retryVersions.textContent = variant?.source === 'legacy-text-model' ? '生成原生版本' : variant?.status === 'missing' ? '生成润色版本' : '重试未生成版本';
+  const emptyCompleted=variant?.status==='completed'&&!variant.text?.trim();
+  editToggle.disabled = variant?.status !== 'completed'||emptyCompleted;
+  polishNotice.textContent = emptyCompleted?'未识别到有效文字，录音已保留，可重试。':variant?.status === 'completed'
+    ? (variant.source === 'legacy-text-model' ? '历史文本模型版本，并非原生 ASR 润色。' : versionDescriptions[current.selectedVersion || 0]) + (variant.edited ? ' 已编辑。' : '') + (current.cloudState === 'polishing' ? ' 其他版本正在生成。' : '')
+    : current.failure ? '转写未完成：' + (/未识别到有效文字/.test(current.failure)?'未识别到有效文字，录音已保留。':current.failure) : current.pendingSubmission ? current.submissionStatus + '，上传完成前请保持页面打开。' : versionMessage(current);
+  if (current.expiresAt) polishNotice.textContent += ' · 保存至 ' + new Date(current.expiresAt).toLocaleDateString('zh-CN');
+}
+function changeTranscriptVersion(level) {
+  if (editing) { notify('请先保存或取消当前编辑'); return; }
+  current.selectedVersion = level;
+  if (current.cloudId) localStorage.setItem('lp-version-' + current.cloudId, String(level));
+  projectVersion(current);
+  renderSummary();
+  text.value = current.text;
+  noteSearch.value = '';
+  renderSegments();
+  document.getElementById('segments').scrollTop = 0;
+  persist();
+}
+
+async function validateMediaFiles(files) {
+  const accepted = [];
+  for (const input of Array.from(files).slice(0, 20)) {
+    const error = mediaFileError(input);
+    if (error) { notify(input.name + '：' + error); continue; }
+    const duration = await new Promise(resolve => {
+      const element = document.createElement('audio');
+      const url = URL.createObjectURL(input);
+      const done = value => {
+        clearTimeout(timeout); element.removeAttribute('src'); element.load(); URL.revokeObjectURL(url); resolve(value);
+      };
+      const timeout = setTimeout(() => done(null), 4000);
+      element.preload = 'metadata';
+      element.onloadedmetadata = () => done(Number.isFinite(element.duration) ? element.duration : null);
+      element.onerror = () => done(null);
+      element.src = url;
+    });
+    if (duration > 3600.15) { notify(input.name + '：超过 1 小时，暂不支持上传'); continue; }
+    accepted.push(input);
+  }
+  return accepted;
+}
+
+async function addFiles(files) {
+  const slots = Math.max(0, 20 - pending.length);
+  const selected = Array.from(files);
+  if (!slots) { notify('一次最多添加 20 个文件'); return; }
+  if (selected.length > slots) notify('一次最多添加 20 个文件，已保留前 ' + slots + ' 个');
+  const accepted = await validateMediaFiles(selected.slice(0, slots));
+  pending.push(...accepted.slice(0, Math.max(0, 20 - pending.length)));
+  paintImport();
+}
+
+async function quickUpload(files) {
+  await addFiles(files);
+  if (pending.length) showImport();
+}
+
+function createSubmissionJob(selected, diarize, requestKey = crypto.randomUUID()) {
+  const job = {
+    file: selected, state: '等待上传', progress: 0,
+    diarize, polish: 0,
+    requestKey,
+  };
+  job.item = {
+    id: 'pending-' + job.requestKey, requestKey:job.requestKey, name: pendingFileName(selected), upload: true, kind: 'audio',
+    pendingSubmission: true, processing: true, submissionStatus: '等待上传',
+    duration: '待检测', text: '', segments: [], diarize: job.diarize, polish: job.polish,
+    transcribedAt: Date.now(),
+  };
+  data.unshift(job.item);
+  jobs.unshift(job);
+  return job;
+}
+async function submitQueue() {
+  if (submittingFile) { notify('正在依次上传，请稍候'); return; }
+  const files = pending.slice(0, 20);
+  if (!files.length) return;
+  if (guestQuota && files.length > guestQuota.remainingFiles) { notify('今日还剩 ' + guestQuota.remainingFiles + ' 次，请减少文件数量后提交'); return; }
+  pending.splice(0, files.length);
+  const batch = files.map(file => createSubmissionJob(file, importSpeakers.checked));
+  activeBatch = batch;
+  submittingFile = true;
+  setImportMode(true);
+  importer.close();
+  records();
+  openDoc(batch[0].item.id);
+  try {
+    for (const job of batch) {
+      activeBatch = [job];
+      await upload(job.file, job);
+    }
+  } finally { submittingFile = false; activeBatch = batch; paintImport(); }
+}
+
+async function upload(file, job) {
+  const error = mediaFileError(file);
+  if (error) { notify(error); return; }
+  try {
+    job.state = '检查并准备音频';
+    paintProgress();
+    const prepareStarted=Date.now();
+    const {audio, duration} = await prepareAudio(file);
+    const prepareMs=Date.now()-prepareStarted;
+    if (duration > 3600.15) throw Error('超过 1 小时，暂不支持上传');
+    if (!guestQuota) updateQuota(await apiJSON('/api/session'));
+    if (!guestQuota.remainingFiles || duration > guestQuota.remainingSeconds + 0.15) throw Error('今日剩余次数或时长不足，未上传文件');
+    const form = new FormData();
+    form.set('file', audio);
+    form.set('name', job.item.name);
+    form.set('prepare_ms',String(prepareMs));
+    form.set('diarize', job.diarize ? '1' : '0');
+    form.set('polish', String(job.polish));
+    const response = await new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', '/api/jobs');
+      xhr.setRequestHeader('Idempotency-Key', job.requestKey);
+      xhr.timeout = 120000;
+      xhr.upload.onprogress = event => {
+        job.state = '上传中';
+        if (event.lengthComputable) job.progress = Math.round(100 * event.loaded / event.total);
+        paintProgress();
+      };
+      xhr.upload.onload = () => { job.state = '检查文件'; paintProgress(); };
+      xhr.onload = () => {
+        try {
+          const value = JSON.parse(xhr.responseText);
+          if (value.quota) updateQuota(value.quota);
+          if (xhr.status < 200 || xhr.status >= 300) reject(Error(value.error || '上传失败'));
+          else resolve(value);
+        } catch { const error=Error('服务响应异常，正在确认后台是否已接受任务');error.submissionUncertain=xhr.status===0||(xhr.status>=200&&xhr.status<300);reject(error); }
+      };
+      xhr.onerror=xhr.ontimeout=()=>{const error=Error('连接中断，正在确认提交，已接受的任务会继续处理');error.submissionUncertain=true;reject(error)};
+      xhr.send(form);
+    });
+    updateQuota(response.quota);
+    cloudRevision++;
+    // Polling may have recovered this task before its upload acknowledgement arrives.
+    // Keep that newer state and reuse the same card rather than adding another one.
+    if(job.item.cloudId!==response.job.id)job.item=mergeCloudJob(response.job);
+    job.state = cloudStates[job.item.cloudState]||cloudStates[response.job.state];
+    persist(); render(); paintProgress();
+    if (progressBox.open) progressBox.close();
+    if (current === job.item && editor.open) void restoreAudio(job.item.id);
+    notify('任务已保存，可关闭页面稍后查看');
+  } catch (error) {
+    if(job.item.cloudId){
+      job.state=cloudStates[job.item.cloudState];persist();render();paintProgress();
+      notify('已从后台找回任务，文件已接受，无需重复上传');return;
+    }
+    job.state=error.submissionUncertain?'正在确认提交':'失败';
+    Object.assign(job.item,{processing:!!error.submissionUncertain,error:!error.submissionUncertain,failure:error.submissionUncertain?'':error.message,submissionUncertain:!!error.submissionUncertain,submissionStatus:error.submissionUncertain?'正在确认提交':'提交失败'});
+    render();
+    if(current===job.item&&editor.open)renderSegments();
+    paintProgress();notify(error.message);void syncCloudJobs();
+  }
+}
+
+function paintProgress() {
+  const job = activeBatch[0];
+  if (!job) return;
+  if (job.item?.pendingSubmission && job.item.processing) {
+    job.item.submissionStatus = job.state === '上传中' ? '正在上传 ' + job.progress + '%' : job.state;
+    if (current === job.item && editor.open) renderSegments();
+    render();
+  }
+  progressNumber.textContent = job.state === '上传中' ? job.progress + '%' : job.state;
+  progressMessage.textContent = job.item?.failure || job.file.name;
+  progressSteps.textContent = job.item?.cloudId ? '任务已保存，后台会继续处理。' : '上传完成前请保持当前页面打开。';
+}
+
+let liveRecording=null,recordImportJob=null,recordPreviewURL=null,recordPreviewFile=null,recordMeter=null,recordMeterContext=null,recordMeterFrame=null,recordQuietSince=0,recordMicQuiet=false,recordEnvelopeFactory=null;
+function recElement(id){return document.getElementById(id)}
+function recordingBusy(){return !!liveRecording?.active||liveRecording?.phase==='uploading'}
+function setEntryMode(mode){
+ if(mode==='upload'&&recordingBusy()){notify('录音尚未结束，请先结束录音再切换');return}
+ const recording=mode==='record';recElement('uploadEntryPanel').hidden=recording;recElement('recordEntryPanel').hidden=!recording;
+ recElement('uploadEntryTab').setAttribute('aria-selected',String(!recording));recElement('recordEntryTab').setAttribute('aria-selected',String(recording));recElement('recordEntryPanel').closest('.glass').classList.toggle('recordMode',recording);
+}
+function defaultRecordingName(){const d=new Date(),pad=n=>String(n).padStart(2,'0');return '录音 '+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+pad(d.getMinutes())}
+function showRecordingError(message){recElement('recordError').hidden=!message;recElement('recordError').textContent=message||''}
+let liveClient=null,liveSessionStarted=false;
+const liveClientReady=import('/live-client.js').then(({LiveRecordingClient})=>{liveClient=new LiveRecordingClient({onPause:()=>pauseLocalRecording(),onStop:()=>finishLocalRecording()});return liveClient}).catch(()=>null);
+function paintRecording(){
+ if(!liveRecording)return;const phase=liveRecording.phase;
+ recElement('recordName').closest('.recordDraftHead').hidden=phase==='idle';
+ recElement('recordLiveText').hidden=!liveSessionStarted||!['recording','paused','review','stopping'].includes(phase);
+ if(phase==='recording'&&!liveSessionStarted){liveSessionStarted=true;void liveClientReady.then(client=>{if(client&&['recording','paused'].includes(liveRecording.phase)){void client.start(liveRecording.stream);client.pause(liveRecording.phase==='paused')}})}
+ if(phase==='paused')liveClient?.pause(true);
+ if(phase==='recording'&&liveClient?.paused)liveClient.pause(false);
+ if(['stopping','review'].includes(phase)&&liveClient?.running)liveClient.finish();
+ if(phase==='idle'&&liveSessionStarted){liveSessionStarted=false;liveClient?.abort();liveClient?.window.hide()}
+ if(phase==='idle'&&!liveRecording.file){recElement('recordPreview').pause();recElement('recordPreview').removeAttribute('src');recordPreviewFile=null;if(recordPreviewURL){URL.revokeObjectURL(recordPreviewURL);recordPreviewURL=null}recElement('recordName').value=''}
+ const review=phase==='review',submitted=phase==='submitted',busy=phase==='uploading';
+ const names={idle:'准备就绪',requesting:'等待麦克风授权',recording:'录音中',paused:'已暂停',stopping:'正在保存录音',review:'录音已结束',uploading:'正在上传录音',submitted:'已提交转写'};
+ recElement('recordState').textContent=names[phase]||phase;recElement('recordEntryPanel').dataset.state=phase;recElement('recordClock').textContent=clock(Math.floor(liveRecording.seconds()));
+ recElement('recordCaption').textContent=review?'先听一听，再交给搭子':submitted?'录音交给搭子了':phase==='paused'?'歇一会儿，搭子等你':'留住这一次对话';
+ const messages={idle:'点击开始，首次使用需要允许麦克风权限。',requesting:'请在浏览器提示中允许使用麦克风。',recording:'录音中，请保持此页面打开；结束后再提交转写。',paused:'已暂停，暂停时间不计入录音时长。',stopping:'正在整理录音，请稍候。',review:'可修改名称、试听或下载备份，确认后提交转写。',uploading:'录音已在本机保留，上传完成前请勿关闭页面。',submitted:'先生成原文，再整理两档润色，可在我的记录查看。'};
+ recElement('recordMessage').textContent=liveRecording.warning||(phase==='recording'&&recordMicQuiet?'暂未检测到明显声音，请检查麦克风是否静音或离麦克风更近一些。':messages[phase]);
+ recElement('recordStart').hidden=phase!=='idle'&&phase!=='requesting';recElement('recordStart').disabled=phase==='requesting';recElement('recordStart').textContent=phase==='requesting'?'等待授权…':'开始录音';
+ recElement('recordCancelPermission').hidden=phase!=='requesting';recElement('recordPause').hidden=!['recording','paused'].includes(phase);recElement('recordPause').textContent=phase==='paused'?'继续录音':'暂停';recElement('recordStop').hidden=!['recording','paused'].includes(phase);
+ recElement('recordSubmit').hidden=!review&&!busy;recElement('recordSubmit').disabled=busy;recElement('recordSubmit').textContent=busy?'正在提交…':'提交转写';recElement('recordViewTask').hidden=!submitted;
+ recElement('recordName').disabled=['requesting','stopping','uploading','submitted'].includes(phase);recElement('recordDownload').hidden=!liveRecording.file;recElement('recordDiscard').hidden=!review&&!submitted;recElement('recordDiscard').textContent=submitted?'再录一份':'重新录制';recElement('recordDownload').parentElement.hidden=!review&&!submitted;
+ recElement('recordStorageHint').textContent=liveRecording.backupFailed?'此浏览器自动备份不可用，请结束后下载录音，勿直接关闭页面。':review?'录音已保留在当前浏览器，可先下载备份。':'录音期间请保持页面打开；结束后再提交转写。';
+ recElement('recordPreviewRow').hidden=!review&&!submitted;recElement('recordAbandon').hidden=!review;recElement('recordPreview').hidden=!review&&!submitted;
+ if(liveRecording.file&&recordPreviewFile!==liveRecording.file){recordPreviewFile=liveRecording.file;if(recordPreviewURL)URL.revokeObjectURL(recordPreviewURL);recordPreviewURL=URL.createObjectURL(liveRecording.file);recElement('recordPreview').src=recordPreviewURL}
+ if(phase==='recording'&&liveRecording.stream&&!recordMeter)startRecordingMeter();
+ if(!['recording','paused'].includes(phase))stopRecordingMeter();
+}
+async function startLocalRecording(){
+ showRecordingError('');if(!liveRecording){showRecordingError('录音组件尚未就绪，请刷新后重试。');return}
+ recordImportJob=null;recordPreviewFile=null;recElement('recordPreview').removeAttribute('src');if(recordPreviewURL){URL.revokeObjectURL(recordPreviewURL);recordPreviewURL=null}
+ try{await liveRecording.start(recElement('recordName').value.trim()||defaultRecordingName())}catch(error){showRecordingError(error.message)}
+}
+function pauseLocalRecording(){if(!liveRecording)return;try{liveRecording.phase==='paused'?liveRecording.resume():liveRecording.pause()}catch{showRecordingError('无法暂停或继续录音，请先结束录音并保存备份。')}}
+async function finishLocalRecording(){showRecordingError('');try{await liveRecording?.stop()}catch(error){showRecordingError(error.message)}}
+async function renameLocalRecording(){if(!liveRecording)return;const name=recElement('recordName').value.trim()||defaultRecordingName();recElement('recordName').value=name;await liveRecording.rename(name)}
+async function discardLocalRecording(intent='restart'){
+ if(!liveRecording||!['requesting','review','submitted'].includes(liveRecording.phase))return;
+ const abandon=intent==='abandon';
+ if(liveRecording.phase!=='requesting'&&liveRecording.dirty&&!confirm(abandon?'放弃这份录音？录音和实时字幕将被清除，无法恢复。':'重新录制会清除当前录音。确认重新录制？'))return;
+ const button=recElement('recordAbandon');if(button.disabled)return;button.disabled=true;
+ try{
+  liveClient?.abort();liveClient?.window.hide();
+  await liveRecording.discard();recordImportJob=null;recordPreviewFile=null;recElement('recordPreview').pause();recElement('recordPreview').removeAttribute('src');if(recordPreviewURL){URL.revokeObjectURL(recordPreviewURL);recordPreviewURL=null}recElement('recordName').value='';
+  if(liveClient){liveClient.window.state.reset();liveClient.window.active=false;liveClient.window.render()}
+  showRecordingError('');paintRecording();if(abandon)recElement('recordStart').focus();
+ }catch{showRecordingError('暂时无法清除这份录音，请重试。')}finally{button.disabled=false}
+}
+function downloadLocalRecording(){if(!liveRecording?.file)return;const url=URL.createObjectURL(liveRecording.file),link=document.createElement('a');link.href=url;link.download=liveRecording.file.name;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}
+function openRecordingTask(){if(recordImportJob?.item?.cloudId){records();openDoc(recordImportJob.item.id)}else{records();notify('请在我的记录查看这份录音的转写状态')}}
+async function submitLocalRecording(){
+ if(!liveRecording?.file||liveRecording.phase!=='review')return;if(submittingFile){notify('有文件正在上传，请稍后再提交录音');return}
+ showRecordingError('');
+ try{
+  if(!guestQuota)updateQuota(await apiJSON('/api/session'));if(!guestQuota.remainingFiles&&!liveRecording.requestKey)throw Error('今日转写次数已用完，录音仍可下载保存');
+  const existing=liveRecording.requestKey&&data.find(item=>item.cloudId&&item.requestKey===liveRecording.requestKey);
+  if(existing){recordImportJob={item:existing};await liveRecording.markSubmitted(existing.requestKey);openRecordingTask();return}
+  await renameLocalRecording();
+  if(!recordImportJob){const key=liveRecording.requestKey||crypto.randomUUID();await liveRecording.setRequestKey(key);recordImportJob=jobs.find(job=>job.requestKey===key)||createSubmissionJob(liveRecording.file,true,key)}
+  recordImportJob.file=liveRecording.file;recordImportJob.item.name=liveRecording.file.name;
+  Object.assign(recordImportJob.item,{processing:true,error:false,failure:'',pendingSubmission:true,submissionStatus:'准备提交录音'});
+  liveRecording.phase='uploading';paintRecording();submittingFile=true;activeBatch=[recordImportJob];records();openDoc(recordImportJob.item.id);
+  const submittedJob=recordImportJob,submittedKey=liveRecording.requestKey;
+  await upload(liveRecording.file,submittedJob);
+  if(submittedJob.item.cloudId)await liveRecording.markSubmitted(submittedKey);
+  else{liveRecording.phase='review';paintRecording();if(recordImportJob.item.submissionUncertain)showRecordingError('正在确认后台是否已接受任务；录音已保留，请先查看我的记录，勿重复上传。');else showRecordingError(recordImportJob.item.failure||'提交未成功，录音已保留，可以重试或下载备份。')}
+ }catch(error){if(liveRecording.phase==='uploading')liveRecording.phase='review';paintRecording();showRecordingError(error.message)}finally{submittingFile=false;paintImport()}
+}
+function startRecordingMeter(){
+ try{
+  const AudioContext=window.AudioContext||window.webkitAudioContext;if(!AudioContext||!recordEnvelopeFactory)return;
+  recordMeterContext=new AudioContext();recordMeter=recordMeterContext.createAnalyser();recordMeter.fftSize=2048;
+  recordMeterContext.createMediaStreamSource(liveRecording.stream).connect(recordMeter);
+  const samples=new Float32Array(recordMeter.fftSize),bars=Array.from(recElement('recordWave').children),envelope=recordEnvelopeFactory(bars.length);
+  const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+  recordQuietSince=performance.now();recordMicQuiet=false;let last=0;
+  const draw=now=>{
+   if(!recordMeter)return;
+   // Limit visual updates to 12.5 Hz; the audio recorder itself remains continuous.
+   if(now-last>=80){
+    const elapsed=last?now-last:80;last=now;
+    if(liveRecording.phase==='recording'){
+     recordMeter.getFloatTimeDomainData(samples);let sum=0;for(const value of samples)sum+=value*value;const rms=Math.sqrt(sum/samples.length);
+     if(rms>.006)recordQuietSince=now;
+     const quiet=now-recordQuietSince>12000;
+     if(quiet!==recordMicQuiet){recordMicQuiet=quiet;paintRecording()}
+     if(!reducedMotion.matches){const levels=envelope.sample(rms,elapsed);for(let i=0;i<bars.length;i++)bars[i].style.setProperty('--record-level',String(.13+levels[i]*.79))}
+    }
+   }
+   recordMeterFrame=requestAnimationFrame(draw);
+  };
+  void recordMeterContext.resume();recordMeterFrame=requestAnimationFrame(draw);
+ }catch{stopRecordingMeter()}
+}
+function stopRecordingMeter(){
+ if(recordMeterFrame)cancelAnimationFrame(recordMeterFrame);recordMeterFrame=null;recordMeter=null;recordMicQuiet=false;
+ void recordMeterContext?.close().catch(()=>{});recordMeterContext=null;
+ for(const bar of recElement('recordWave').children)bar.style.setProperty('--record-level','.13');
+}
+window.addEventListener('beforeunload',event=>{if(liveRecording?.dirty){event.preventDefault();event.returnValue=''}});
+for(const tab of document.querySelectorAll('[data-source]'))tab.addEventListener('keydown',event=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(event.key)){event.preventDefault();const mode=event.key==='ArrowLeft'||event.key==='Home'?'upload':'record';setEntryMode(mode);recElement(mode==='upload'?'uploadEntryTab':'recordEntryTab').focus()}});
+recElement('recordName').value='';for(let i=0;i<36;i++){const bar=document.createElement('i');bar.style.height='5px';recElement('recordWave').append(bar)}
+void import('/recording.js').then(async({RecorderSession,RecordingEnvelope})=>{recordEnvelopeFactory=count=>new RecordingEnvelope(count);liveRecording=new RecorderSession({onChange:paintRecording,onError:showRecordingError});paintRecording();await liveRecording.recover();paintRecording();if(liveRecording.file){recElement('recordName').value=liveRecording.name;const existing=liveRecording.requestKey&&data.find(item=>item.cloudId&&item.requestKey===liveRecording.requestKey);if(existing){recordImportJob={item:existing};await liveRecording.markSubmitted(existing.requestKey)}else{setEntryMode('record');notify('已找回上次未提交的录音，请试听后提交')}}}).catch(()=>{recElement('recordStart').disabled=true;showRecordingError('录音组件加载失败，请刷新后重试；文件上传仍可正常使用。')});
+
+let vocabularyController=null;
+const vocabularyReady=import('/vocabulary.js').then(({VocabularyController})=>{vocabularyController=new VocabularyController({row:document.getElementById('vocabularyRow'),api:apiJSON,notify});return vocabularyController}).catch(()=>{document.getElementById('vocabularyRow').querySelector('p').textContent='词表组件加载失败，请刷新后重试。';return null});
+async function initializeGuest() {
+  try {
+    updateQuota(await apiJSON('/api/session'));
+    void vocabularyReady.then(controller=>controller?.load());
+    void apiJSON('/api/visit', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({event: crypto.randomUUID()})}).catch(() => {});
+    await syncCloudJobs();
+  } catch { cloudConnection.textContent = '暂时无法连接任务服务，请稍后重试。'; }
+  setInterval(() => {
+    if(editor.open&&current&&!document.hidden){renderSummary();updateTaskWait();if(current.cloudId&&(!current.detailLoaded||current.processing||sharedSummary(current)?.state==='processing'))void refreshJobDetail(current);}
+    if (!document.hidden && (data.some(item => item.submissionUncertain||item.cloudId && (item.processing||sharedSummary(item)?.state==='processing')) || Date.now() - cloudLastSynced > 15000)) void syncCloudJobs();
+  }, 3000);
+  window.addEventListener('focus', () => { void syncCloudJobs(); });
+}
+void initializeGuest();
+
+render();
+</script></html>

@@ -1,0 +1,9 @@
+import assert from 'node:assert/strict';import {mkdtemp,rm} from 'node:fs/promises';import{tmpdir}from'node:os';import{join}from'node:path';import{randomUUID}from'node:crypto';import{Workbench}from'../server/workbench.js';
+const directory=await mkdtemp(join(tmpdir(),'lp-pipeline-'));let asr=0,models=0;
+const bench=new Workbench({directory,env:{SILICONFLOW_TRANSCRIPTION_API_KEY:'test',MIN_FREE_BYTES:'1'},probe:async()=>6,recognize:async()=>{asr++;return Response.json({text:'原文',segments:[]})}});
+bench.polishMany=async(original,levels)=>{models++;assert.equal(original.text,'原文');return Object.fromEntries(levels.map(level=>[level,{text:'版本'+level,segments:[]}]))};
+const session=await bench.route(new Request('https://test/api/session'));const cookie=session.headers.get('set-cookie').split(';')[0];
+const call=(url,options={})=>bench.route(new Request('https://test'+url,{...options,headers:{cookie,...options.headers}}));const form=new FormData();form.set('file',new Blob(['test']),'test.mp3');const response=await call('/api/jobs',{method:'POST',headers:{'Idempotency-Key':randomUUID()},body:form});const job=(await response.json()).job;await bench.runNext();assert.equal(asr,1);assert.equal(models,1);
+// Even without timestamps, an existing ASR text is sufficient to regenerate a missing polish version.
+const saved=JSON.parse(bench.db.prepare('SELECT result FROM tasks WHERE id=?').get(job.id).result);saved.versions[2]={status:'failed'};bench.db.prepare('UPDATE tasks SET result=? WHERE id=?').run(JSON.stringify(saved),job.id);assert.equal((await call('/api/jobs/'+job.id+'/retry',{method:'POST'})).status,202);await bench.runNext();assert.equal(asr,1);assert.equal(models,2);
+bench.close();await rm(directory,{recursive:true,force:true});console.log('PASS: one ASR and one paired text-generation call; missing-version retry reuses ASR text even when timestamps are absent.');

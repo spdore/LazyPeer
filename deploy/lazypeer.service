@@ -1,0 +1,22 @@
+[Unit]
+Description=Lazy Peer file transcription
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=lazypeer
+WorkingDirectory=/opt/lazypeer
+EnvironmentFile=/etc/lazypeer.env
+ExecStart=/usr/bin/node /opt/lazypeer/server/index.js
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+StateDirectory=lazypeer
+Environment=DATA_DIRECTORY=/var/lib/lazypeer
+
+[Install]
+WantedBy=multi-user.target

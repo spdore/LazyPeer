@@ -1,0 +1,17 @@
+{
+  "name": "lazy-peer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server/index.js",
+    "test": "node test/analytics.mjs && node test/versions.mjs && node test/version-export.mjs && node test/upload-entry.mjs && node test/ui-contrast.mjs && node test/provider-policy.mjs && node test/native-asr.mjs && node test/asr-extra-body.mjs && node test/asr-settings.mjs && node test/editor-tools.mjs && node test/summary.mjs && node test/summary-layout.mjs && node test/pending-rename.mjs && node test/queue-diagnostics.mjs && node test/submission-recovery.mjs && node test/recording.mjs && node test/recording-entry.mjs && node test/speaker-turns.mjs && node test/record-list.mjs && node test/compact-sync.mjs && node test/empty-result.mjs && node test/wav-fallback.mjs && node test/live-transcript.mjs && node test/live-pcm.mjs && node test/streaming.mjs && node test/live-window.mjs && node test/vocabulary.mjs"
+  },
+  "dependencies": {
+    "read-excel-file": "^6.0.3",
+    "ws": "^8.23.0"
+  }
+}
