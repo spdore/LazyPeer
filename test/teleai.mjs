@@ -17,19 +17,37 @@ assert.equal(await health({TELEAI_API_KEY: env.TELEAI_API_KEY}), false);
 assert.equal(await health(env), true);
 
 const originalFetch = globalThis.fetch;
-let submitted, outcome;
+let submitted, outcome, polls;
 const audio = new File(['example audio'], 'test.mp3', {type: 'audio/mpeg'});
 const localRoute = (url, init) => handleRequest(new Request(url, init), env);
 globalThis.fetch = async (url, options) => {
-  assert.equal(url, 'https://api-maas.teleai.com.cn/aipaas/voice/v1/xingAsrNostreaming/llm-filetrans');
   assert.equal(options.headers.Authorization, 'Bearer local-test-key');
   assert.equal(options.headers['Content-Type'], 'application/json');
+  const address = new URL(url);
+  if (address.pathname === '/aipaas/lm/v1/asyncResult/query') {
+    assert.equal(address.origin, 'https://api-maas.teleai.com.cn');
+    assert.equal(address.searchParams.get('requestId'), 'gateway-task-id');
+    polls++;
+    assert.equal((await localRoute(submitted.audio.file_link)).status, 200);
+    if (!outcome && polls === 1) return Response.json({output: {task_status: 'RUNNING'}});
+    return Response.json({output: {
+      task_id: 'gateway-task-id',
+      task_status: outcome === 'download-error' ? 'FAILED' : 'SUCCEEDED',
+      code: outcome === 'download-error' ? 10201 : 10000,
+      meta_data: {business_duration: 3101},
+      result: {
+        sentences: [{begin_time: 0, end_time: 3101, speaker_id: 2, text: '原始语句。'}],
+        ...(outcome === 'polished' ? {smart_text: '调整过的段落。'} : {}),
+      },
+    }});
+  }
+  assert.equal(url, 'https://api-maas.teleai.com.cn/aipaas/voice/v1/xingAsrNostreaming/llm-filetrans');
   submitted = JSON.parse(options.body);
-  assert.equal(submitted.return_mode, 0);
-  assert.equal(submitted.enable_callback, true);
+  polls = 0;
+  assert.equal(submitted.return_mode, 1);
+  assert.equal(submitted.callback_url, undefined);
   assert.match(submitted.req_id, /^[a-f0-9]{32}$/);
   assert.equal(new URL(submitted.audio.file_link).origin, env.TELEAI_PUBLIC_BASE_URL);
-  assert.equal(new URL(submitted.callback_url).origin, env.TELEAI_PUBLIC_BASE_URL);
 
   const get = await localRoute(submitted.audio.file_link);
   assert.equal(get.status, 200);
@@ -40,21 +58,7 @@ globalThis.fetch = async (url, options) => {
   assert.equal(await head.text(), '');
 
   if (outcome === 'denied') return new Response(null, {status: 403});
-  if (outcome === 'timeout') return Response.json({code: 10000});
-  const callback = payload => localRoute(submitted.callback_url, {method: 'POST', body: JSON.stringify(payload)});
-  assert.equal((await callback({req_id: 'other-task', task_id: 'test-task', code: 10000})).status, 400);
-  assert.equal((await callback({req_id: submitted.req_id, task_id: 'test-task', code: 10801})).status, 200);
-  assert.equal((await callback({
-    req_id: submitted.req_id,
-    task_id: 'test-task',
-    code: outcome === 'download-error' ? 10201 : 10000,
-    meta_data: {business_duration: 3101},
-    result: {
-      sentences: [{begin_time: 0, end_time: 3101, speaker_id: 2, text: '原始语句。'}],
-      ...(outcome === 'polished' ? {smart_text: '调整过的段落。'} : {}),
-    },
-  })).status, 200);
-  return Response.json({code: 10000});
+  return Response.json({request_id: 'gateway-request-id', output: {task_id: 'gateway-task-id', task_status: 'PENDING'}});
 };
 
 async function transcribe(level) {
@@ -81,7 +85,7 @@ try {
   assert.deepEqual(submitted.context, {hotwords: ['懒人搭子']});
   const initialId = submitted.req_id;
   assert.equal((await localRoute(submitted.audio.file_link)).status, 404);
-  assert.equal((await localRoute(submitted.callback_url, {method: 'POST'})).status, 200);
+  assert.equal(polls, 2);
 
   outcome = 'polished';
   const polished = await transcribe(2);
@@ -108,4 +112,4 @@ try {
 } finally {
   globalThis.fetch = originalFetch;
 }
-console.log('PASS: TeleAI routes, credentials, push acknowledgement and callback, timestamp conversion, task-local audio and cleanup.');
+console.log('PASS: TeleAI routes, credentials, pull acknowledgement and task lookup, timestamp conversion, task-local audio and cleanup.');

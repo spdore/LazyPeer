@@ -51,7 +51,7 @@ HOST=127.0.0.1 npm start
 | 智能总结 | `SILICONFLOW_API_KEY`。代码也会尝试使用已有的 `SILICONFLOW_TRANSCRIPTION_API_KEY`，前提是它同时具备总结模型的调用权限。 |
 | 管理后台 | 配置 `ANALYTICS_ADMIN_SECRET` 后，通过 `/admin` 查看使用统计和任务诊断。 |
 
-`TELEAI_PUBLIC_BASE_URL` 是 **部署后的 LazyPeer 公网 HTTPS 根地址**，例如 `https://asr.example.com`。天翼 AI 通过同一个入口下载任务音频并回告识别结果。只有本地地址时，可以试实时字幕和录音预览。离线文件和录音提交需要公网 HTTPS 入口或可用的原有转写服务。
+`TELEAI_PUBLIC_BASE_URL` 是 **部署后的 LazyPeer 公网 HTTPS 根地址**，例如 `https://asr.example.com`。天翼 AI 通过这个入口下载当前任务的音频，LazyPeer 用受理回执里的任务编号主动查询结果。只有本地地址时，可以试实时字幕和录音预览。离线文件和录音提交需要公网 HTTPS 入口或可用的原有转写服务。
 
 ## 数据与部署
 
