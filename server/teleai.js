@@ -29,6 +29,15 @@ function recognitionError(code, status) {
   return '天翼 AI 识别暂不可用，请重试';
 }
 
+function reportOfflineFailure(level, phase, response, code) {
+  console.warn(JSON.stringify({
+    event: 'teleai_batch_failure',
+    level, phase, httpStatus: response.status,
+    code: Number.isFinite(code) ? code : undefined,
+  }));
+  return {error: recognitionError(code, response.status)};
+}
+
 export async function recognizeTeleaiFile(file, option, hotwords, env, signal) {
   const token = randomBytes(24).toString('base64url');
   const reqId = randomUUID().replaceAll('-', '');
@@ -63,7 +72,7 @@ export async function recognizeTeleaiFile(file, option, hotwords, env, signal) {
     const taskId = acknowledgement?.output?.task_id;
     if (!response.ok || typeof taskId !== 'string' || !taskId) {
       signal.throwIfAborted();
-      return {error: recognitionError(Number(acknowledgement?.code), response.status)};
+      return reportOfflineFailure(option.smart_level, 'submit', response, Number(acknowledgement?.code));
     }
 
     const lookup = queryUrl + '?' + new URLSearchParams({requestId: taskId});
@@ -76,7 +85,7 @@ export async function recognizeTeleaiFile(file, option, hotwords, env, signal) {
       const code = Number(result?.code ?? payload?.code);
       if (returned.status === 429 || [990003, 10801].includes(code) ||
           ['PENDING', 'RUNNING'].includes(result?.task_status)) continue;
-      if (!returned.ok || code !== 10000) return {error: recognitionError(code, returned.status)};
+      if (!returned.ok || code !== 10000) return reportOfflineFailure(option.smart_level, 'query', returned, code);
       return {result, headerMs, totalMs: Date.now() - started};
     }
   } catch (error) {
