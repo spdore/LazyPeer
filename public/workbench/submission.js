@@ -81,7 +81,10 @@ async function validateMediaFiles(files, reportError) {
 }
 
 async function addFiles(files) {
-  if (checkingImportFiles) return;
+  if (checkingImportFiles) {
+    importFileStatus.textContent = '正在检查上一批文件，检查完成后请重新添加。';
+    return;
+  }
   const slots = Math.max(0, 20 - pending.length);
   const selected = Array.from(files);
   if (!selected.length) return;
@@ -110,7 +113,7 @@ async function addFiles(files) {
 }
 
 async function quickUpload(files) {
-  if (!files.length || checkingImportFiles) return;
+  if (!files.length) return;
   showImport();
   await addFiles(files);
 }

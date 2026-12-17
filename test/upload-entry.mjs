@@ -20,6 +20,8 @@ assert.equal(context.importer.open,true);
 assert.equal(context.importCheckProgress.hidden,false);
 assert.equal(context.submitImport.disabled,true);
 assert.match(context.importFileStatus.textContent,/正在检查 test.wav/);
+await vm.runInContext("quickUpload([{name:'second.wav',size:100}])",context);
+assert.match(context.importFileStatus.textContent,/检查完成后请重新添加/);
 finishValidation();
 await checking;
 assert.equal(context.importCheckProgress.hidden,true);
