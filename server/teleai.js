@@ -1,9 +1,9 @@
 import {randomBytes, randomUUID} from 'node:crypto';
-import {addAbortListener} from 'node:events';
-import {json} from './http-response.js';
+import {setTimeout as delay} from 'node:timers/promises';
 
 const gateway = 'https://api-maas.teleai.com.cn';
 const batchUrl = gateway + '/aipaas/voice/v1/xingAsrNostreaming/llm-filetrans';
+const queryUrl = gateway + '/aipaas/lm/v1/asyncResult/query';
 export const liveUrl = 'wss://api-maas.teleai.com.cn/aipaas/voice/v1/xingAsrStreaming/llm-asr';
 export const transferPath = '/api/teleai/transfer/';
 const pending = new Map();
@@ -35,64 +35,64 @@ export async function recognizeTeleaiFile(file, option, hotwords, env, signal) {
   const publicBase = URL.parse(env.TELEAI_PUBLIC_BASE_URL);
   if (publicBase?.protocol !== 'https:') return {error: '天翼 AI 离线识别需要公网 HTTPS 地址'};
 
-  const url = new URL(transferPath + token + '/', publicBase);
-  const {promise, resolve} = Promise.withResolvers();
-  pending.set(token, {file, reqId, resolve});
-  const abort = addAbortListener(signal, () => resolve(null));
+  const audioUrl = new URL(transferPath + token + '/audio', publicBase);
+  pending.set(token, file);
   try {
     const started = Date.now();
-    const response = await fetch(batchUrl, {
+    const headers = teleaiHeaders(env);
+    const submit = () => fetch(batchUrl, {
       method: 'POST',
-      headers: teleaiHeaders(env),
+      headers,
       body: JSON.stringify({
         req_id: reqId,
-        enable_callback: true,
-        callback_url: new URL('result', url).href,
-        return_mode: 0,
-        audio: {file_link: new URL('audio', url).href},
+        return_mode: 1,
+        audio: {file_link: audioUrl.href},
         option,
         ...(hotwords.length ? {context: {hotwords}} : {}),
       }),
       signal,
     });
+    let response = await submit();
+    if (response.status === 429) {
+      await response.body?.cancel();
+      await delay(2500, undefined, {signal});
+      response = await submit();
+    }
     const headerMs = Date.now() - started;
     const acknowledgement = await response.json().catch(() => null);
-    if (!response.ok || Number(acknowledgement?.code) !== 10000) {
+    const taskId = acknowledgement?.output?.task_id;
+    if (!response.ok || typeof taskId !== 'string' || !taskId) {
       signal.throwIfAborted();
       return {error: recognitionError(Number(acknowledgement?.code), response.status)};
     }
 
-    const result = await promise;
+    const lookup = queryUrl + '?' + new URLSearchParams({requestId: taskId});
+    while (true) {
+      await delay(2500, undefined, {signal});
+      const returned = await fetch(lookup, {headers, signal});
+      const payload = await returned.json().catch(() => null);
+      signal.throwIfAborted();
+      const result = payload?.output;
+      const code = Number(result?.code ?? payload?.code);
+      if (returned.status === 429 || [990003, 10801].includes(code) ||
+          ['PENDING', 'RUNNING'].includes(result?.task_status)) continue;
+      if (!returned.ok || code !== 10000) return {error: recognitionError(code, returned.status)};
+      return {result, headerMs, totalMs: Date.now() - started};
+    }
+  } catch (error) {
     signal.throwIfAborted();
-    const code = Number(result.code ?? result.status);
-    if (code !== 10000) return {error: recognitionError(code)};
-    return {result, headerMs, totalMs: Date.now() - started};
+    throw error;
   } finally {
-    abort[Symbol.dispose]();
     pending.delete(token);
   }
 }
 
-export async function serveTeleaiTransfer(request, pathname) {
-  const parts = pathname.slice(transferPath.length).match(/^([A-Za-z0-9_-]{32})\/(audio|result)$/);
-  if (!parts) return new Response(null, {status: 404});
-  const [, token, resource] = parts;
-  const transfer = pending.get(token);
-  if (resource === 'audio') {
-    if (!transfer) return new Response(null, {status: 404});
-    if (!['GET', 'HEAD'].includes(request.method)) return new Response(null, {status: 405});
-    const {file} = transfer;
-    return new Response(request.method === 'HEAD' ? null : file, {
-      headers: {'Content-Type': file.type, 'Content-Length': String(file.size), 'Cache-Control': 'no-store'},
-    });
-  }
-  if (request.method !== 'POST') return new Response(null, {status: 405});
-  if (transfer) {
-    const result = await request.json().catch(() => null);
-    if (!result || (result.req_id && result.req_id !== transfer.reqId) || !result.task_id) {
-      return json({ok: false}, 400);
-    }
-    if (![10801, 990003].includes(Number(result.code ?? result.status))) transfer.resolve(result);
-  }
-  return json({ok: true});
+export function serveTeleaiTransfer(request, pathname) {
+  const token = pathname.slice(transferPath.length).match(/^([A-Za-z0-9_-]{32})\/audio$/)?.[1];
+  const file = pending.get(token);
+  if (!file) return new Response(null, {status: 404});
+  if (!['GET', 'HEAD'].includes(request.method)) return new Response(null, {status: 405});
+  return new Response(request.method === 'HEAD' ? null : file, {
+    headers: {'Content-Type': file.type, 'Content-Length': String(file.size), 'Cache-Control': 'no-store'},
+  });
 }
