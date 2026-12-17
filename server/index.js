@@ -8,6 +8,22 @@ import {attachStreaming} from './streaming.js';
 import {request as httpsRequest} from 'node:https';
 
 const publicDirectory = new URL('../public/', import.meta.url);
+const htmlType = 'text/html; charset=utf-8';
+const scriptType = 'text/javascript; charset=utf-8';
+const stylesheetType = 'text/css; charset=utf-8';
+const publicFiles = new Map([
+  ['/', ['index.html', htmlType]],
+  ['/index.html', ['index.html', htmlType]],
+  ['/admin', ['admin.html', htmlType]],
+  ['/logo.png', ['logo.png', 'image/png']],
+  ...['workbench.css', 'admin.css'].map(file => ['/' + file, [file, stylesheetType]]),
+  ...[
+    'admin.js', 'recording.js', 'live-client.js', 'live-transcript.js',
+    'live-audio-worklet.js', 'vocabulary.js', 'workbench/records.js',
+    'workbench/editor.js', 'workbench/media.js', 'workbench/cloud.js',
+    'workbench/submission.js', 'workbench/recording-page.js',
+  ].map(file => ['/' + file, [file, scriptType]]),
+]);
 const transcriptionURL = 'https://fnn9wyp3ab.fn.6scloud.com/v1/audio/transcriptions';
 const maxBytes = 26 * 1024 * 1024;
 
@@ -146,11 +162,10 @@ export async function handleRequest(request, env = process.env, workbench) {
     return json({error: '接口不存在'}, 404);
   }
   if (!['GET', 'HEAD'].includes(request.method)) return new Response(null, {status: 405});
-  const files = {'/': ['index.html', 'text/html; charset=utf-8'], '/index.html': ['index.html', 'text/html; charset=utf-8'], '/logo.png': ['logo.png', 'image/png'], '/admin': ['admin.html', 'text/html; charset=utf-8'], '/recording.js': ['recording.js', 'text/javascript; charset=utf-8'],...Object.fromEntries(['live-client.js','live-transcript.js','live-audio-worklet.js','vocabulary.js'].map(name=>['/'+name,[name,'text/javascript; charset=utf-8']]))};
-  const entry = files[pathname];
+  const entry = publicFiles.get(pathname);
   if (!entry) return new Response('Not found', {status: 404});
   const bytes = request.method === 'HEAD' ? null : await readFile(new URL(entry[0], publicDirectory));
-  return new Response(bytes, {headers: {'Content-Type': entry[1], 'Cache-Control': (entry[0].endsWith('.html')||entry[0].endsWith('.js')) ? 'no-cache' : 'public, max-age=86400', 'X-Content-Type-Options': 'nosniff'}});
+  return new Response(bytes, {headers: {'Content-Type': entry[1], 'Cache-Control': entry[1] === 'image/png' ? 'public, max-age=86400' : 'no-cache', 'X-Content-Type-Options': 'nosniff'}});
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
