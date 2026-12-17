@@ -2,6 +2,8 @@ import {WebSocketServer,WebSocket} from 'ws';
 import {createHash,randomUUID} from 'node:crypto';
 import {liveUrl, teleaiHeaders} from './teleai.js';
 
+const liveBackpressureBytes = 64000;
+
 export function streamingUpstream(env) {
   if (env.TELEAI_API_KEY) return {url: liveUrl, headers: teleaiHeaders(env)};
   if (!env.SILICONFLOW_TRANSCRIPTION_API_KEY) return null;
@@ -29,8 +31,23 @@ export function attachStreaming(server,workbench,env){
    let sequence=1,ready=false,ended=false,closed=false;const id=randomUUID(),pending=new Set(),hotwords=workbench.vocabulary?.(owner)||[];
    const upstream=new WebSocket(configuration.url,{headers:configuration.headers,handshakeTimeout:15000,maxPayload:1024*1024});
    const send=data=>{if(client.readyState===WebSocket.OPEN)client.send(JSON.stringify(data))};
-   const cleanup=()=>{if(closed)return;closed=true;clearTimeout(timeout);clearTimeout(readyTimeout);clearTimeout(endTimeout);owners.delete(owner);upstream.terminate();if(client.readyState===WebSocket.OPEN)client.close(1000)};
+   const cleanup=()=>{if(closed)return;closed=true;clearTimeout(timeout);clearTimeout(readyTimeout);clearTimeout(endTimeout);owners.delete(owner);upstream.terminate();if(client.isPaused)client.resume();if(client.readyState===WebSocket.OPEN)client.close(1000)};
    const fail=message=>{send({type:'error',message});cleanup()};
+   const sendAudio = data => {
+     if (data.length % 2 || data.length > 6400) {
+       console.warn(JSON.stringify({event:'streaming_frame_invalid',request:id,bytes:data.length}));
+       fail('实时音频格式异常，录音仍会保留。');
+       return;
+     }
+     upstream.send(packet(2,sequence++,data), error => {
+       if (error || closed) return;
+       if (client.isPaused && upstream.bufferedAmount < liveBackpressureBytes) client.resume();
+     });
+     if (!client.isPaused && upstream.bufferedAmount >= liveBackpressureBytes) {
+       client.pause();
+       console.info(JSON.stringify({event:'streaming_backpressure',request:id,bufferedBytes:upstream.bufferedAmount}));
+     }
+   };
    const timeout=setTimeout(()=>fail('已达到实时识别时长上限，录音仍会保留。'),3600*1000);
    const readyTimeout=setTimeout(()=>fail('实时识别连接超时，录音仍在继续，可结束后提交转写。'),20000);let endTimeout;
    upstream.on('open',()=>upstream.send(packet(1,sequence++,{req_id:id,audio:{format:'pcm',sample_rate:16000,num_channels:1,bit_depth:16},option:{smart_level:1,enable_dialect_trans:true},...(hotwords.length?{context:{hotwords}}:{})})));
@@ -55,7 +72,7 @@ export function attachStreaming(server,workbench,env){
    upstream.on('error',()=>fail('实时识别连接中断，录音仍在继续，可结束后提交转写。'));
    upstream.on('close',()=>{if(!closed)fail(ended?'最后一句暂未确认，录音已保留。':'实时识别连接断开，录音仍在继续。')});
    client.on('message',(data,binary)=>{
-    if(binary){if(!ready||ended)return;if(data.length%2||data.length>6400||upstream.bufferedAmount>64000){fail('实时音频发送异常，录音仍会保留。');return}upstream.send(packet(2,sequence++,data));return}
+    if(binary){if(ready&&!ended&&!closed)sendAudio(data);return}
     let command;try{command=JSON.parse(data.toString())}catch{return}
     if(command.type==='end'&&!ended){ended=true;if(!ready){cleanup();return}upstream.send(packet(8,sequence++));endTimeout=setTimeout(()=>fail('最后一句等待超时，录音已保留，可提交完整转写。'),30000)}
    });client.on('close',cleanup);client.on('error',cleanup);

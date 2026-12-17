@@ -1,13 +1,26 @@
 import {execFile} from 'node:child_process';
-import {readFile} from 'node:fs/promises';
+import {readFile, stat} from 'node:fs/promises';
 import {join} from 'node:path';
 import {promisify} from 'node:util';
 import {failureReason} from './diagnostics.js';
 import {polishTranscript} from './polish.js';
 import {transcriptVersions} from './versions.js';
+import {teleaiBatchConfigured} from './teleai.js';
 
 const execute = promisify(execFile);
 const now = () => Date.now();
+const largePolishAudio = 15 * 1024 * 1024;
+
+async function preparePolishAudio(path) {
+  if ((await stat(path)).size <= largePolishAudio) return;
+  const {stdout} = await execute(
+    'ffmpeg',
+    ['-v', 'error', '-i', path, '-map', '0:a:0', '-ac', '1', '-ar', '16000',
+      '-c:a', 'libmp3lame', '-b:a', '32k', '-f', 'mp3', 'pipe:1'],
+    {encoding: 'buffer', timeout: 120000, maxBuffer: largePolishAudio}
+  );
+  return stdout;
+}
 
 async function encodePcm(path) {
   const {stdout} = await execute(
@@ -30,8 +43,8 @@ export class TaskQueue {
     this.encodeWav = encodeWav || encodePcm;
   }
 
-  async audioForm(row, level) {
-    const bytes = await readFile(join(this.directory, row.id + '.mp3'));
+  async audioForm(row, level, preparedAudio) {
+    const bytes = preparedAudio ?? await readFile(join(this.directory, row.id + '.mp3'));
     const form = new FormData();
     form.set('file', new Blob([bytes], {type: 'audio/mpeg'}), 'audio.mp3');
     form.set('diarize', row.diarize ? '1' : '0');
@@ -208,6 +221,7 @@ export class TaskQueue {
         original = saved.original,
         versions = saved.versions;
       const missing = [1, 2].filter((level) => versions[level].status !== 'completed');
+      let preparedAudio;
       let combined;
       if (polishMany && missing.length) {
         try {
@@ -233,7 +247,10 @@ export class TaskQueue {
           let generated;
           if (this.polish !== polishTranscript) generated = await this.polish(original, level, this.env);
           else {
-            const form = await this.audioForm(row, level);
+            if (teleaiBatchConfigured(this.env)) {
+              preparedAudio ??= preparePolishAudio(join(this.directory, row.id + '.mp3'));
+            }
+            const form = await this.audioForm(row, level, await preparedAudio);
             const response = await this.recognizeStage(row, form, level);
             generated = await response.json();
             if (!response.ok) throw Error(generated.error || '原生润色未返回');
