@@ -1,11 +1,12 @@
-import assert from'node:assert/strict';import vm from'node:vm';import{readFile}from'node:fs/promises';
-const html=await readFile(new URL('../public/index.html',import.meta.url),'utf8');
+import {loadWorkbench} from './helpers/workbench.mjs';
+import assert from'node:assert/strict';import vm from'node:vm';
+const {scripts}=await loadWorkbench();
 const key='request-unique',id='server-unique';
 const placeholder={id:'pending-'+key,pendingSubmission:true,error:true,submissionUncertain:true,submissionStatus:'提交失败',name:'同名.wav'};
 const local={id:'local-other',name:'同名.wav',text:'独立的本机记录'};
 const upload={requestKey:key,item:placeholder};
 const context={data:[placeholder,local],jobs:[upload],current:placeholder,urls:{},dirtyCloudItems:new Set(),editing:false,editor:{open:false},exportDialog:{open:false},localStorage:{getItem:()=>null},clock:()=> '10:00',projectVersion(){},renderSummary(){}};
-vm.createContext(context);vm.runInContext(html.slice(html.indexOf('function mergeCloudJob(job) {'),html.indexOf('async function syncCloudJobs()')),context);
+vm.createContext(context);vm.runInContext(scripts.slice(scripts.indexOf('function mergeCloudJob(job) {'),scripts.indexOf('async function syncCloudJobs()')),context);
 const response={id,requestKey:key,name:'同名.wav',state:'completed',duration:600,text:'原文',versions:{0:{status:'completed',text:'原文'}}};context.response=response;
 vm.runInContext('mergeCloudJob(response)',context);
 assert.equal(context.data.length,2);assert.equal(context.current,placeholder);assert.equal(upload.item,placeholder);assert.equal(placeholder.cloudId,id);assert.equal(placeholder.pendingSubmission,undefined);assert.equal(placeholder.error,false);assert.equal(placeholder.submissionUncertain,undefined);

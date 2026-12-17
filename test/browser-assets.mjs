@@ -1,0 +1,27 @@
+import assert from 'node:assert/strict';
+import {handleRequest} from '../server/index.js';
+
+for (const page of ['/', '/admin']) {
+  const response = await handleRequest(new Request('https://test' + page));
+  assert.equal(response.status, 200);
+  const markup = await response.text();
+  for (const [pattern, mime] of [
+    [/<link rel="stylesheet" href="([^"]+)">/g, 'text/css; charset=utf-8'],
+    [/<script src="([^"]+)"><\/script>/g, 'text/javascript; charset=utf-8'],
+  ]) {
+    const assets = Array.from(markup.matchAll(pattern), match => match[1]);
+    assert.ok(assets.length, page + ' needs ' + mime);
+    for (const asset of assets) {
+      const url = 'https://test' + asset;
+      const get = await handleRequest(new Request(url));
+      assert.equal(get.status, 200, asset);
+      assert.equal(get.headers.get('content-type'), mime, asset);
+      assert.equal(get.headers.get('cache-control'), 'no-cache', asset);
+      assert.ok((await get.text()).trim(), asset);
+      const head = await handleRequest(new Request(url, {method: 'HEAD'}));
+      assert.equal(head.status, 200, asset);
+      assert.equal(await head.text(), '', asset);
+    }
+  }
+}
+console.log('PASS: both browser entry points serve their styles and scripts on GET and HEAD.');
