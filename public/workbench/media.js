@@ -1,10 +1,11 @@
 let pending=[],jobs=[],importMode=false,recorder;
+let checkingImportFiles = false;
 const pendingNames=new WeakMap();
 function pendingFileName(file){return pendingNames.get(file)||file.name}
 function showImport(){setImportMode(false);if(!importer.open)importer.showModal()}
 function setImportMode(mode){importMode=mode;selectPane.hidden=mode;historyPane.hidden=!mode;paintImport()}
 
-function paintImport(){paintProgress();queue.hidden=!pending.length;drop.classList.toggle('compact',!!pending.length);queueCount.textContent=importMode?'':'共（'+pending.length+'/20）个文件';historyToggle.textContent=importMode?'继续导入':'导入记录';submitImport.textContent=importMode?'收起':'提交';submitImport.disabled=!importMode&&!pending.length;queue.replaceChildren();importHistory.replaceChildren();pending.forEach((f,i)=>entry(queue,f,(f.size/1_000_000).toFixed(1)+' MB','移除',()=>{pending.splice(i,1);paintImport()}));const previous=data.filter(x=>x.upload&&!x.deleted&&!jobs.some(j=>j.item===x));for(const j of jobs)if(!j.item?.deleted)entry(importHistory,j.item||j.file,j.state==='上传中'?j.progress+'% · 上传中':j.item?.failure||j.item?.duration||j.state,j.item?'打开文件':'',()=>{importer.close();openDoc(j.item.id)},j.state==='上传中'?j.progress:0);for(const x of previous)entry(importHistory,x,x.duration,'打开文件',()=>{importer.close();openDoc(x.id)});if(!importHistory.children.length)importHistory.textContent='暂无导入记录'}
+function paintImport(){paintProgress();queue.hidden=!pending.length;drop.classList.toggle('compact',!!pending.length);queueCount.textContent=importMode?'':'共（'+pending.length+'/20）个文件';historyToggle.textContent=importMode?'继续导入':'导入记录';submitImport.textContent=importMode?'收起':'提交';submitImport.disabled=checkingImportFiles||(!importMode&&!pending.length);queue.replaceChildren();importHistory.replaceChildren();pending.forEach((f,i)=>entry(queue,f,(f.size/1_000_000).toFixed(1)+' MB','移除',()=>{pending.splice(i,1);paintImport()}));const previous=data.filter(x=>x.upload&&!x.deleted&&!jobs.some(j=>j.item===x));for(const j of jobs)if(!j.item?.deleted)entry(importHistory,j.item||j.file,j.state==='上传中'?(Number.isFinite(j.progress)?j.progress+'% · 上传中':'上传中'):j.item?.failure||j.item?.duration||j.state,j.item?'打开文件':'',()=>{importer.close();openDoc(j.item.id)},j.state==='上传中'?j.progress:0);for(const x of previous)entry(importHistory,x,x.duration,'打开文件',()=>{importer.close();openDoc(x.id)});if(!importHistory.children.length)importHistory.textContent='暂无导入记录'}
 function entry(parent,file,meta,action,click,progress=0){
  const row=document.createElement('div');row.className='queueitem';
  const icon=document.createElement('i');icon.className='queueMediaIcon';icon.setAttribute('aria-hidden','true');icon.innerHTML='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 10v4m4-7v10m4-13v16m4-13v10m4-7v4"/></svg>';
@@ -144,5 +145,36 @@ function mode(){home()}
 function consent(action){if(sessionStorage.getItem('lazypeer-guest-consent-v2'))action();else{consentAction=action;consentBox.showModal()}}
 function acceptConsent(){sessionStorage.setItem('lazypeer-guest-consent-v2','1');consentBox.close();consentAction?.();consentAction=null}
 
-heroFile.onchange=()=>{const selected=Array.from(heroFile.files);heroFile.value='';void quickUpload(selected).catch(()=>notify('无法打开提交窗口，请刷新页面后重试'))};heroDrop.tabIndex=0;heroDrop.setAttribute('aria-label','点击或拖入音视频文件');heroDrop.onclick=event=>{if(event.target.closest('button,details,a,input,label,.formats'))return;consent(()=>heroFile.click())};heroDrop.onkeydown=event=>{if(event.target===heroDrop&&(event.key==='Enter'||event.key===' ')){event.preventDefault();consent(()=>heroFile.click())}};heroDrop.ondragover=e=>e.preventDefault();heroDrop.ondrop=e=>{e.preventDefault();const files=Array.from(e.dataTransfer.files);consent(()=>quickUpload(files))};
-file.onchange=()=>{const selected=Array.from(file.files);file.value='';void addFiles(selected).catch(()=>notify('无法添加文件，请刷新页面后重试'))};drop.ondragover=e=>{e.preventDefault();drop.classList.add('drag')};drop.ondragleave=()=>drop.classList.remove('drag');drop.ondrop=e=>{e.preventDefault();drop.classList.remove('drag');addFiles(e.dataTransfer.files)};
+function openUploadSelection(files) {
+  void quickUpload(files).catch(() => notify('无法打开提交窗口，请刷新页面后重试'));
+}
+
+heroFile.onchange = () => {
+  const selected = Array.from(heroFile.files);
+  heroFile.value = '';
+  openUploadSelection(selected);
+};
+heroDrop.tabIndex=0;heroDrop.setAttribute('aria-label','点击或拖入音视频文件');
+heroDrop.onclick=event=>{if(event.target.closest('button,details,a,input,label,.formats'))return;consent(()=>heroFile.click())};heroDrop.onkeydown=event=>{if(event.target===heroDrop&&(event.key==='Enter'||event.key===' ')){event.preventDefault();consent(()=>heroFile.click())}};
+
+file.onchange = () => {
+  const selected = Array.from(file.files);
+  file.value = '';
+  openUploadSelection(selected);
+};
+
+for (const target of [heroDrop, drop]) {
+  target.ondragover = event => {
+    event.preventDefault();
+    target.classList.add('drag');
+  };
+  target.ondragleave = event => {
+    if (!target.contains(event.relatedTarget)) target.classList.remove('drag');
+  };
+  target.ondrop = event => {
+    event.preventDefault();
+    target.classList.remove('drag');
+    const selected = Array.from(event.dataTransfer.files);
+    if (selected.length) consent(() => openUploadSelection(selected));
+  };
+}
