@@ -1,9 +1,14 @@
 import {request as httpsRequest} from 'node:https';
 import {json} from './http-response.js';
 import {normalizeHotwords} from './vocabulary.js';
+import {recognizeTeleaiFile, teleaiBatchConfigured} from './teleai.js';
 
 const transcriptionURL = 'https://fnn9wyp3ab.fn.6scloud.com/v1/audio/transcriptions';
 export const maxRequestBytes = 26 * 1024 * 1024;
+
+export function transcriptionConfigured(env) {
+  return teleaiBatchConfigured(env) || Boolean(env.SILICONFLOW_TRANSCRIPTION_API_KEY);
+}
 
 // Background recognition can take longer than fetch's default header timeout.
 async function postRecognition(form, key, signal, timeoutMs, taskId, level) {
@@ -88,7 +93,7 @@ function normalizeSegments(result) {
 }
 
 export async function transcribe(request, env) {
-  if (!env.SILICONFLOW_TRANSCRIPTION_API_KEY) return json({error: '转写服务尚未配置'}, 503);
+  if (!transcriptionConfigured(env)) return json({error: '转写服务尚未配置'}, 503);
   if (Number(request.headers.get('content-length')) > maxRequestBytes)
     return json({error: '音频分段超过服务限制'}, 413);
   const input = await request.formData();
@@ -107,19 +112,41 @@ export async function transcribe(request, env) {
   } catch (error) {
     return json({error: error.message}, 400);
   }
+  const smartLevel = Number(input.get('smart_level') || 0);
+  if (![0, 1, 2].includes(smartLevel)) throw Error('润色等级无效');
+  const option = {
+    smart_level: smartLevel,
+    enable_sd: input.get('diarize') === '1',
+    enable_dialect_trans: input.get('dialect') === '1',
+  };
+  if (teleaiBatchConfigured(env)) {
+    const {result, error, headerMs, totalMs} = await recognizeTeleaiFile(file, option, hotwords, env, signal);
+    if (error) return json({error}, 502);
+    const sentences = Array.isArray(result.result?.sentences) ? result.result.sentences : [];
+    const alignedText = sentences.map(sentence => sentence?.text || '').join('\n');
+    const polished = result.result?.smart_text ?? result.smart_text;
+    const text = smartLevel > 0 && typeof polished === 'string' && polished.trim() ? polished : alignedText;
+    if (!text.trim()) return json({error: '未识别到有效文字，录音已保留，可稍后重试。'}, 502);
+    const segments = text === alignedText ? normalizeSegments(result) : [];
+    const duration = result.meta_data?.business_duration;
+    const response = json({
+      text, segments, source: 'designated-asr',
+      duration: Number.isFinite(duration) ? duration / 1000 : null,
+      timestampStatus: segments.length ? 'available' : 'unavailable',
+    });
+    response.headers.set('x-asr-header-ms', String(headerMs));
+    response.headers.set('x-asr-total-ms', String(totalMs));
+    return response;
+  }
   async function recognize(model) {
     const form = new FormData();
     form.set('file', file, file.name);
     form.set('model', model);
     form.set('response_format', 'verbose_json');
-    const smartLevel = Number(input.get('smart_level') || 0);
-    if (![0, 1, 2].includes(smartLevel)) throw Error('润色等级无效');
     form.set(
       'extra_body',
       JSON.stringify({
-        smart_level: smartLevel,
-        enable_sd: input.get('diarize') === '1',
-        enable_dialect_trans: input.get('dialect') === '1',
+        ...option,
         ...(hotwords.length ? {hotwords} : {})
       })
     );
