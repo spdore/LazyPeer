@@ -52,16 +52,21 @@ function changeTranscriptVersion(level) {
   persist();
 }
 
-async function validateMediaFiles(files) {
+async function validateMediaFiles(files, reportError) {
   const accepted = [];
   for (const input of Array.from(files).slice(0, 20)) {
     const error = mediaFileError(input);
-    if (error) { notify(input.name + '：' + error); continue; }
+    if (error) { reportError(input.name + '：' + error); continue; }
     const duration = await new Promise(resolve => {
       const element = document.createElement('audio');
       const url = URL.createObjectURL(input);
       const done = value => {
-        clearTimeout(timeout); element.removeAttribute('src'); element.load(); URL.revokeObjectURL(url); resolve(value);
+        clearTimeout(timeout);
+        element.onloadedmetadata = element.onerror = null;
+        element.removeAttribute('src');
+        element.load();
+        URL.revokeObjectURL(url);
+        resolve(value);
       };
       const timeout = setTimeout(() => done(null), 4000);
       element.preload = 'metadata';
@@ -69,25 +74,48 @@ async function validateMediaFiles(files) {
       element.onerror = () => done(null);
       element.src = url;
     });
-    if (duration > 3600.15) { notify(input.name + '：超过 1 小时，暂不支持上传'); continue; }
+    if (duration > 3600.15) { reportError(input.name + '：超过 1 小时，暂不支持上传'); continue; }
     accepted.push(input);
   }
   return accepted;
 }
 
 async function addFiles(files) {
+  if (checkingImportFiles) {
+    importFileStatus.textContent = '正在检查上一批文件，检查完成后请重新添加。';
+    return;
+  }
   const slots = Math.max(0, 20 - pending.length);
   const selected = Array.from(files);
-  if (!slots) { notify('一次最多添加 20 个文件'); return; }
-  if (selected.length > slots) notify('一次最多添加 20 个文件，已保留前 ' + slots + ' 个');
-  const accepted = await validateMediaFiles(selected.slice(0, slots));
-  pending.push(...accepted.slice(0, Math.max(0, 20 - pending.length)));
+  if (!selected.length) return;
+  if (!slots) { importFileStatus.textContent = '一次最多添加 20 个文件'; return; }
+  const candidates = selected.slice(0, slots);
+  const errors = [];
+  checkingImportFiles = true;
+  importCheckProgress.hidden = false;
+  importFileStatus.textContent = candidates.length === 1
+    ? '正在检查 ' + candidates[0].name
+    : '正在检查 ' + candidates.length + ' 个文件';
   paintImport();
+  try {
+    const accepted = await validateMediaFiles(candidates, error => errors.push(error));
+    pending.push(...accepted.slice(0, Math.max(0, 20 - pending.length)));
+    importFileStatus.textContent = errors.length
+      ? errors[0] + (errors.length > 1 ? '，另有 ' + (errors.length - 1) + ' 个文件未加入' : '')
+      : selected.length > slots ? '一次最多添加 20 个文件，已保留前 ' + slots + ' 个' : '';
+  } catch {
+    importFileStatus.textContent = '无法读取所选文件，请重新选择。';
+  } finally {
+    checkingImportFiles = false;
+    importCheckProgress.hidden = true;
+    paintImport();
+  }
 }
 
 async function quickUpload(files) {
+  if (!files.length) return;
+  showImport();
   await addFiles(files);
-  if (pending.length) showImport();
 }
 
 function createSubmissionJob(selected, diarize, requestKey = crypto.randomUUID()) {
@@ -107,11 +135,16 @@ function createSubmissionJob(selected, diarize, requestKey = crypto.randomUUID()
   return job;
 }
 async function submitQueue() {
-  if (submittingFile) { notify('正在依次上传，请稍候'); return; }
+  if (checkingImportFiles) return;
+  if (submittingFile) { importFileStatus.textContent = '还有文件正在上传，请稍候再提交。'; return; }
   const files = pending.slice(0, 20);
   if (!files.length) return;
-  if (guestQuota && files.length > guestQuota.remainingFiles) { notify('今日还剩 ' + guestQuota.remainingFiles + ' 次，请减少文件数量后提交'); return; }
+  if (guestQuota && files.length > guestQuota.remainingFiles) {
+    importFileStatus.textContent = '今日还剩 ' + guestQuota.remainingFiles + ' 次，请减少文件数量后提交。';
+    return;
+  }
   pending.splice(0, files.length);
+  importFileStatus.textContent = '';
   const batch = files.map(file => createSubmissionJob(file, importSpeakers.checked));
   activeBatch = batch;
   submittingFile = true;
@@ -119,12 +152,22 @@ async function submitQueue() {
   importer.close();
   records();
   openDoc(batch[0].item.id);
+  progressBox.showModal();
   try {
     for (const job of batch) {
       activeBatch = [job];
       await upload(job.file, job);
     }
-  } finally { submittingFile = false; activeBatch = batch; paintImport(); }
+  } finally {
+    submittingFile = false;
+    activeBatch = batch;
+    paintImport();
+    if (progressBox.open) {
+      const unconfirmed = batch.find(job => !job.item.cloudId);
+      if (unconfirmed) paintProgress(unconfirmed);
+      else progressBox.close();
+    }
+  }
 }
 
 async function upload(file, job) {
@@ -152,7 +195,7 @@ async function upload(file, job) {
       xhr.timeout = 120000;
       xhr.upload.onprogress = event => {
         job.state = '上传中';
-        if (event.lengthComputable) job.progress = Math.round(100 * event.loaded / event.total);
+        job.progress = event.lengthComputable ? Math.round(100 * event.loaded / event.total) : null;
         paintProgress();
       };
       xhr.upload.onload = () => { job.state = '检查文件'; paintProgress(); };
@@ -174,7 +217,6 @@ async function upload(file, job) {
     if(job.item.cloudId!==response.job.id)job.item=mergeCloudJob(response.job);
     job.state = cloudStates[job.item.cloudState]||cloudStates[response.job.state];
     persist(); render(); paintProgress();
-    if (progressBox.open) progressBox.close();
     if (current === job.item && editor.open) void restoreAudio(job.item.id);
     notify('任务已保存，可关闭页面稍后查看');
   } catch (error) {
@@ -190,15 +232,22 @@ async function upload(file, job) {
   }
 }
 
-function paintProgress() {
-  const job = activeBatch[0];
+function paintProgress(job = activeBatch[0]) {
   if (!job) return;
+  const measuredUpload = job.state === '上传中' && Number.isFinite(job.progress);
+  const label = measuredUpload ? '正在上传 ' + job.progress + '%' : job.state;
   if (job.item?.pendingSubmission && job.item.processing) {
-    job.item.submissionStatus = job.state === '上传中' ? '正在上传 ' + job.progress + '%' : job.state;
+    job.item.submissionStatus = label;
     if (current === job.item && editor.open) renderSegments();
     render();
   }
-  progressNumber.textContent = job.state === '上传中' ? job.progress + '%' : job.state;
+  progressNumber.textContent = label;
   progressMessage.textContent = job.item?.failure || job.file.name;
-  progressSteps.textContent = job.item?.cloudId ? '任务已保存，后台会继续处理。' : '上传完成前请保持当前页面打开。';
+  uploadProgress.hidden = Boolean(job.item?.cloudId || job.item?.error || job.item?.submissionUncertain);
+  if (measuredUpload) uploadProgress.value = job.progress;
+  else uploadProgress.removeAttribute('value');
+  progressSteps.textContent = job.item?.cloudId ? '任务已保存，后台会继续处理。'
+    : job.item?.error ? '可在转换记录中重试。'
+    : job.item?.submissionUncertain ? '正在确认文件是否已收到，请查看转换记录。'
+    : '上传完成前请保持当前页面打开。';
 }
