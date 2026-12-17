@@ -1,21 +1,33 @@
 import {WebSocketServer,WebSocket} from 'ws';
 import {createHash,randomUUID} from 'node:crypto';
+import {liveUrl, teleaiHeaders} from './teleai.js';
+
+export function streamingUpstream(env) {
+  if (env.TELEAI_API_KEY) return {url: liveUrl, headers: teleaiHeaders(env)};
+  if (!env.SILICONFLOW_TRANSCRIPTION_API_KEY) return null;
+  return {
+    url: env.STREAMING_ASR_URL || 'wss://fnt0ndwp9a.fn.6scloud.com/v1/llm-asr',
+    headers: {Authorization: 'Bearer ' + env.SILICONFLOW_TRANSCRIPTION_API_KEY},
+  };
+}
+
 export function packet(type,sequence,payload=Buffer.alloc(0)){
  const json=type===1||type===4;const body=json?Buffer.from(JSON.stringify(payload)):Buffer.from(payload);
  const frame=Buffer.alloc(12+body.length);frame[0]=0x11;frame[1]=(type<<4)|(json?1:0);frame.writeUInt32BE(sequence,4);frame.writeUInt32BE(body.length,8);body.copy(frame,12);return frame;
 }
 export function attachStreaming(server,workbench,env){
  const wss=new WebSocketServer({noServer:true,maxPayload:16384});const owners=new Set();
+ const configuration=streamingUpstream(env);
  server.on('upgrade',(req,socket,head)=>{
   if(new URL(req.url,'http://localhost').pathname!=='/api/live-transcription'){socket.destroy();return}
   const origin=req.headers.origin;const expected=(req.headers['x-forwarded-proto']==='https'?'https':'http')+'://'+req.headers.host;
   const token=req.headers.cookie?.match(/(?:^|;\s*)lp_guest=([A-Za-z0-9_-]{43})(?:;|$)/)?.[1];const owner=token&&createHash('sha256').update(token).digest('hex');
   const valid=owner&&workbench.db.prepare('SELECT id FROM visitors WHERE id=?').get(owner);
-  if(origin!==expected||!valid||!env.SILICONFLOW_TRANSCRIPTION_API_KEY||owners.has(owner)||owners.size>=4){socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');return}
+  if(origin!==expected||!valid||!configuration||owners.has(owner)||owners.size>=4){socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');return}
   owners.add(owner);
   wss.handleUpgrade(req,socket,head,client=>{
    let sequence=1,ready=false,ended=false,closed=false;const id=randomUUID(),pending=new Set(),hotwords=workbench.vocabulary?.(owner)||[];
-   const upstream=new WebSocket(env.STREAMING_ASR_URL||'wss://fnt0ndwp9a.fn.6scloud.com/v1/llm-asr',{headers:{Authorization:'Bearer '+env.SILICONFLOW_TRANSCRIPTION_API_KEY},handshakeTimeout:15000,maxPayload:1024*1024});
+   const upstream=new WebSocket(configuration.url,{headers:configuration.headers,handshakeTimeout:15000,maxPayload:1024*1024});
    const send=data=>{if(client.readyState===WebSocket.OPEN)client.send(JSON.stringify(data))};
    const cleanup=()=>{if(closed)return;closed=true;clearTimeout(timeout);clearTimeout(readyTimeout);clearTimeout(endTimeout);owners.delete(owner);upstream.terminate();if(client.readyState===WebSocket.OPEN)client.close(1000)};
    const fail=message=>{send({type:'error',message});cleanup()};

@@ -3,7 +3,8 @@ import {createHttpServer} from './http-server.js';
 import {json} from './http-response.js';
 import {serveStatic} from './static-files.js';
 import {attachStreaming} from './streaming.js';
-import {transcribe} from './transcription.js';
+import {transcribe, transcriptionConfigured} from './transcription.js';
+import {serveTeleaiTransfer, transferPath} from './teleai.js';
 import {Workbench} from './workbench.js';
 
 async function summarize() {
@@ -12,7 +13,8 @@ async function summarize() {
 
 export async function handleRequest(request, env = process.env, workbench) {
   const {pathname, origin} = new URL(request.url);
-  if (pathname === '/health') return json({ok: true, transcriptionConfigured: Boolean(env.SILICONFLOW_TRANSCRIPTION_API_KEY)});
+  if (pathname === '/health') return json({ok: true, transcriptionConfigured: transcriptionConfigured(env)});
+  if (pathname.startsWith(transferPath)) return serveTeleaiTransfer(request, pathname);
   if (pathname.startsWith('/api/')) {
     if (request.headers.get('origin') && request.headers.get('origin') !== origin) return json({error: '请求来源无效'}, 403);
     if (pathname.startsWith('/api/admin/')) return workbench ? workbench.analytics.route(request) : json({error: '统计服务尚未启动'}, 503);

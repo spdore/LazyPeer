@@ -14,7 +14,7 @@ Node.js 24+、npm、原生 HTML/CSS/JavaScript、Node 内置 SQLite、FFmpeg 和
 
 ## 验证
 
-先运行 `npm ci`，再运行 `npm run verify`。本地启动用 `npm start`，默认端口 8080。转写密钥通过服务端环境变量 `SILICONFLOW_TRANSCRIPTION_API_KEY` 提供。
+先运行 `npm ci`，再运行 `npm run verify`。本地启动用 `npm start`，默认端口 8080。天翼 AI 的服务端配置见 `.env.example`，原有转写使用 `SILICONFLOW_TRANSCRIPTION_API_KEY`。
 
 PR 附验证命令和输出。界面改动附操作路径和截图，数据改动附读回结果。
 

@@ -11,6 +11,7 @@ import {normalizeHotwords,importVocabulary} from './vocabulary.js';
 import {openTaskDatabase} from './task-database.js';
 import {TaskQueue} from './task-queue.js';
 import {json} from './http-response.js';
+import {transcriptionConfigured} from './transcription.js';
 import {polishTranscript} from './polish.js';
 
 const execute = promisify(execFile);
@@ -169,7 +170,7 @@ export class Workbench {
     const level = form.get('polish') ?? '0';
     if (!['0', '1', '2'].includes(level) || !['0', '1', null].includes(form.get('diarize'))) return json({error: '转写设置无效'}, 400);
     if (!file || typeof file === 'string' || !file.size || file.size > 25 * 1024 * 1024) return json({error: '上传音频无效或过大'}, 400);
-    if (!this.env.SILICONFLOW_TRANSCRIPTION_API_KEY) return json({error: '识别服务未配置'}, 503);
+    if (!transcriptionConfigured(this.env)) return json({error: '识别服务未配置'}, 503);
     const disk = await statfs(this.directory);
     if (disk.bavail * disk.bsize < this.minFreeBytes + file.size) return json({error: '服务存储空间暂时不足，未创建任务'}, 503);
     const id = randomUUID();

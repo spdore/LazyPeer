@@ -2,8 +2,8 @@ Lazy Peer 懒人搭子 · 免登录文件转写版
 
 运行要求
 Node.js 24 或更新版本、ffmpeg（含 ffprobe）、Nginx（生产环境）。
-无需安装第三方 Node 运行依赖，持久化使用 Node 内置 SQLite。
-将 .env.example 复制为 .env，填入转写密钥，执行 npm start。
+先运行 npm ci，持久化使用 Node 内置 SQLite。
+将 .env.example 复制为 .env，填入服务端配置，执行 npm start。
 本机打开 http://localhost:8080。首次使用会建立匿名身份。
 
 产品规则
@@ -19,8 +19,14 @@ Node.js 24 或更新版本、ffmpeg（含 ffprobe）、Nginx（生产环境）�
 已上传的任务在后台继续，服务重启后恢复排队；识别原文独立保留。
 旧版本地记录仍保留在原浏览器，不会自动上传服务器。
 
-识别与润色（2026-11-25 更新）
-严格只调用用户指定的 https://fnn9wyp3ab.fn.6scloud.com/v1/audio/transcriptions。
+天翼 AI 识别
+- TELEAI_API_KEY 使用已开通 8005200076（实时）和 8005200075（离线）的长效 API Key。
+- 配置 API Key 后，现场字幕直连天翼 AI 的 WebSocket 服务。
+- 离线转写同时需要 TELEAI_PUBLIC_BASE_URL，填写指向本应用的公网 HTTPS 根地址。天翼 AI 从同一应用下载当前任务的音频，并将结果回告给该应用。确保反向代理允许外部访问 /api/teleai/transfer/，应用监听的地址需要由公网入口回源。
+- 两项配置齐备后，上传任务和录音提交后的三档文稿均使用天翼 AI 离线识别。仅配置 API Key 时，离线识别沿用已有配置。智能总结仍读取自身的服务端密钥。
+
+原有转写接口
+未配置天翼 AI 离线识别时，调用 https://fnn9wyp3ab.fn.6scloud.com/v1/audio/transcriptions。
 按更新后的上传接口文档，将 smart_level、enable_dialect_trans、enable_sd
 放入 multipart 的 extra_body 字段，内容为 JSON 字符串，布尔值是 JSON true/false。
 页面 0、1、2 分别对应 smart_level 0、1、2；不再调用独立文本大模型。
@@ -75,5 +81,5 @@ analytics_daily 和 analytics_tasks 独立保留；删除/过期音频不会删�
 - 提交后使用现有音频准备、匿名额度、ASR 0/1/2、任务诊断和幂等提交逻辑；不新增其他识别服务。
 - public/recording.js 为必须一同部署的公开前端资源，不含密钥。
 
-实时转写：部署前运行 npm ci --omit=dev 安装 ws。通过 /api/live-transcription 转接 WebSocket，反向代理需保留 Upgrade / Connection 头。STREAMING_ASR_URL 可配置流式服务地址，默认使用已接入的 /v1/llm-asr；沿用服务器上的转写密钥，勿下发到浏览器。
+实时转写：部署前运行 npm ci --omit=dev 安装 ws。通过 /api/live-transcription 转接 WebSocket，反向代理需保留 Upgrade / Connection 头。未配置 TELEAI_API_KEY 时，STREAMING_ASR_URL 可指定原有的实时接口，沿用原有的转写密钥。
 专业词汇：同一匿名浏览器身份的默认词表保存在服务器。支持首工作表 .xlsx、UTF-8 TXT/CSV 与直接输入；每用户最多 500 个词、每词 80 字符，导入文件最大 1 MB。新提交任务保存词表快照，实时连接建立时读取默认词表。HTTP 使用 extra_body.hotwords，WebSocket 使用 context.hotwords。Excel 解析在有内存和时间限制的独立线程中完成。
