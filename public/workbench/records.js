@@ -101,7 +101,8 @@ function render(q = document.querySelector('.search').value) {
     heading.append(name, actions);
 
     const excerpt = document.createElement('p');
-    excerpt.textContent = item.text || (!item.upload ? sample : item.failure || '等待转写');
+    const rawExcerpt = item.text || (!item.upload ? sample : item.failure || '等待转写');
+    excerpt.textContent = rawExcerpt.length > 260 ? rawExcerpt.slice(0, 260) + '…' : rawExcerpt;
     const footer = document.createElement('footer');
     const detail = document.createElement('span');
     const status=recordStatus(item);
@@ -113,7 +114,9 @@ function render(q = document.querySelector('.search').value) {
     if(status.hint||status.retry){const line=document.createElement('div');line.className='recordStateHint';const hint=document.createElement('span');hint.textContent=status.hint;line.append(hint);if(status.retry){const retry=document.createElement('button');retry.type='button';retry.className='recordRetry';retry.textContent=item.pendingSubmission?'重新提交':item.attempts>=4?'重新上传':'重试';retry.onclick=()=>retryRecord(item,retry);line.append(retry)}card.append(line)}
     if (item.expiresAt) {
       const expiry = document.createElement('small');
-      expiry.textContent = '保存至 ' + new Date(item.expiresAt).toLocaleDateString('zh-CN');
+      const d = new Date(item.expiresAt);
+      const pad = n => String(n).padStart(2, '0');
+      expiry.textContent = '保存至 ' + d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
       card.append(expiry);
     }
     rows.append(card);

@@ -1009,3 +1009,255 @@ html[data-theme="dark"] .toast { background: #263324; color: #f1f7ea; border-col
   #landing > .heroBadges svg { width: 15px; height: 15px; }
   .themeToggle { width: 36px; height: 36px; }
 }
+
+
+/* ==========================================================================
+   Visual QA Polish: Fix Editor Theme Icons/Brand/Inputs, Importer Buttons,
+   Steady Theme Toggle, Centered Caption, Format Chips & Mobile Spacing
+   ========================================================================== */
+
+/* 1. Fix Detail Dialog (#editor) theme toggle stacking & brand title contrast */
+#editor .themeToggle {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  background: transparent;
+}
+#editor .themeToggle svg { width: 19px; height: 19px; }
+#editor .themeToggle .iconSun { display: none !important; }
+#editor .themeToggle .iconMoon { display: block !important; }
+html[data-theme="dark"] #editor .themeToggle .iconSun { display: block !important; color: var(--accent); }
+html[data-theme="dark"] #editor .themeToggle .iconMoon { display: none !important; }
+
+#editor .notebar .docBrand,
+#editor .notebar .docBrand span {
+  color: var(--text) !important;
+}
+#editor .notebar .docBrand small {
+  color: var(--text-muted) !important;
+}
+
+/* 2. Fix steady theme toggle (rotate only inner SVG on hover, never the button box) */
+.top nav button.themeToggle:is(:hover, :focus-visible),
+.themeToggle:is(:hover, :focus-visible) {
+  transform: none;
+}
+.themeToggle svg {
+  transition: transform .22s cubic-bezier(.22, 1, .36, 1);
+}
+.themeToggle:hover svg {
+  transform: rotate(-18deg) scale(1.08);
+}
+
+/* 3. Fix #importer "打开文件" / queue action button contrast in Light & Dark Mode */
+#importer .importhead h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+}
+#importer .queueitem button.secondary {
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+  padding: 7px 12px;
+  font-size: 13px;
+  font-weight: 500;
+}
+#importer .queueitem button.secondary:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+  filter: none;
+}
+#importer .options strong { white-space: nowrap; flex-shrink: 0; }
+
+/* 4. Fix #editor Search & Find/Replace inputs/buttons in Dark & Light Mode */
+#editor #noteSearch {
+  width: 100%;
+  max-width: 320px;
+  margin-bottom: 8px;
+  background: var(--modal-surface);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  padding: 9px 12px;
+}
+#editor #noteSearch::placeholder { color: var(--text-muted); }
+#editor .noteToolPanel .secondary {
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+}
+#editor .noteToolPanel .secondary:hover:enabled {
+  background: var(--surface-hover);
+  color: var(--text);
+  filter: none;
+}
+#editor .noteToolPanel .secondary:disabled { opacity: .45; cursor: default; }
+
+/* 5. Fix #editor edit textarea focus ring clipping */
+#editor #segments {
+  padding: 2px 6px 10px 2px;
+}
+#editor #segments .editPart {
+  border-radius: 10px;
+  margin: 0;
+  outline-offset: -2px;
+}
+#editor #segments .editPart:focus {
+  outline: 2px solid #7fb44b;
+  border-color: #7fb44b;
+}
+
+/* 6. Unify modal headers & close buttons across all modals */
+.modalHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.modalHead h2 {
+  margin: 0 !important;
+  text-align: left !important;
+  font-size: 19px !important;
+}
+.modalHead .iconbutton,
+#vocabularyDialog .vocabularyHead .iconbutton {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-2);
+}
+.modalHead .iconbutton:hover,
+#vocabularyDialog .vocabularyHead .iconbutton:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+  filter: none;
+}
+#vocabularyDialog button:disabled { opacity: .45; cursor: default; }
+
+/* 7. Clean format chips (zero dangling middots!) */
+#landing .formatList {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+  margin-top: 8px;
+}
+.formatChip {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-2);
+  font-size: 11px;
+  line-height: 1.5;
+  font-weight: 500;
+}
+
+/* 8. Smooth radial glow behind hero waveform (zero rectangular clip) */
+.heroDemo:before {
+  inset: -24px -16px;
+  background: radial-gradient(ellipse 46% 46% at 22% 50%, #c6ef8438, transparent 100%);
+  pointer-events: none;
+}
+html[data-theme="dark"] .heroDemo:before {
+  background: radial-gradient(ellipse 46% 46% at 22% 50%, #c6ef8416, transparent 100%);
+}
+
+/* 9. Center Live Recording caption when live-subtitle pill is hidden */
+#recordEntryPanel .recordStageTop:has(#recordLiveText[hidden]) {
+  display: flex;
+  justify-content: center;
+}
+#recordEntryPanel .recordStageTop:has(#recordLiveText[hidden]) #recordCaption {
+  text-align: center;
+}
+
+/* 10. Keep footer consistent across Upload & Live Recording tabs */
+.glass.recordMode .guestInfo #retentionHint,
+.glass.recordMode .guestInfo #retentionHint + .infoDot {
+  display: inline !important;
+}
+
+/* 11. Records header & search bar responsiveness */
+.recordHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.recordHead .recordBack {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.recordHead .search {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+  max-width: 340px;
+}
+
+/* 12. Mobile (<= 600px) clean spacing for header, importer, and detail dialog */
+@media (max-width: 600px) {
+  .top {
+    padding: 0 14px;
+    gap: 8px;
+  }
+  .top .brand {
+    font-size: 19px;
+    gap: 6px;
+  }
+  .top .brand img {
+    width: 34px;
+    height: 34px;
+  }
+  .top nav {
+    gap: 6px;
+  }
+  .top nav button[data-page] {
+    height: 36px;
+    padding: 0 9px;
+    font-size: 12px;
+    gap: 4px;
+  }
+  .top nav button.themeToggle {
+    width: 36px;
+    height: 36px;
+  }
+  #importer .options {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+  #importer .importfoot {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    padding: 14px 18px;
+  }
+  #importer .importfoot span {
+    width: 100%;
+    text-align: center;
+    margin-bottom: 6px;
+  }
+  #importer .importfoot button {
+    flex: 1;
+    width: auto;
+  }
+  #editor .noteFilename {
+    gap: 8px;
+  }
+  #editor .noteFilename .hoverActions {
+    opacity: 1;
+  }
+}

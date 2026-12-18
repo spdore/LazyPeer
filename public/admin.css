@@ -9,3 +9,12 @@ html[data-theme="dark"] button.primary{background:#c6ef84;border-color:#c6ef84;c
 html[data-theme="dark"] th,html[data-theme="dark"] td{border-bottom-color:#263128}
 html[data-theme="dark"] tbody tr:hover{background:#202821}
 html[data-theme="dark"] .chart{border-bottom-color:#2c382e}
+
+header .brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:inherit}
+header .brand img{object-fit:contain;flex:none}
+.backHome{text-decoration:none;font-size:14px;padding:9px 14px;border:1px solid #c5cfb8;border-radius:10px;color:inherit;background:#fff}
+.backHome:hover{background:#edf3e2}
+.card,.panel,.login{border-color:#cdd7c0}
+input,select{border-color:#c2cdb4}
+html[data-theme="dark"] .backHome{background:#202821;border-color:#3b4b3d;color:#edf3e8}
+html[data-theme="dark"] .backHome:hover{background:#2a352b}

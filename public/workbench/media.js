@@ -20,7 +20,15 @@ const mediaExtensions = 'avi mp4 mpg mlv mpe mov asf wmv rm rmvb mts flv mpeg we
 const maxDurationSeconds = 3600;
 const mediaAccept = ['audio/*', 'video/*', ...mediaExtensions.map(ext => '.' + ext)].join(',');
 heroFile.accept = file.accept = mediaAccept;
-document.getElementById('supportedFormats').textContent = mediaExtensions.map(ext=>ext.toUpperCase()).join(' · ');
+const formatListEl = document.getElementById('supportedFormats');
+if (formatListEl) {
+  formatListEl.replaceChildren(...mediaExtensions.map(ext => {
+    const chip = document.createElement('span');
+    chip.className = 'formatChip';
+    chip.textContent = ext.toUpperCase();
+    return chip;
+  }));
+}
 
 function mediaFileError(input) {
   if (!input.size) return '文件为空';

@@ -37,7 +37,12 @@ function updateVersionControl() {
   polishNotice.textContent = emptyCompleted?'未识别到有效文字，录音已保留，可重试。':variant?.status === 'completed'
     ? (variant.source === 'legacy-text-model' ? '历史文本模型版本，并非原生 ASR 润色。' : versionDescriptions[current.selectedVersion || 0]) + (variant.edited ? ' 已编辑。' : '') + (current.cloudState === 'polishing' ? ' 其他版本正在生成。' : '')
     : current.failure ? '转写未完成：' + (/未识别到有效文字/.test(current.failure)?'未识别到有效文字，录音已保留。':current.failure) : current.pendingSubmission ? current.submissionStatus + '，上传完成前请保持页面打开。' : versionMessage(current);
-  if (current.expiresAt) polishNotice.textContent += ' · 保存至 ' + new Date(current.expiresAt).toLocaleDateString('zh-CN');
+  if (current.expiresAt) {
+    const d = new Date(current.expiresAt);
+    const pad = n => String(n).padStart(2, '0');
+    const dateStr = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+    polishNotice.textContent = polishNotice.textContent.replace(/[。.]\s*$/, '') + ' · 保存至 ' + dateStr;
+  }
 }
 function changeTranscriptVersion(level) {
   if (editing) { notify('请先保存或取消当前编辑'); return; }
