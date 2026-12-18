@@ -40,4 +40,6 @@ async function loadDiagnostics(){
 }
 $('diagnosticFilter').oninput=paintDiagnostics;setInterval(()=>{if($('diagnosticAuto').checked&&!$('dashboard').hidden&&!document.hidden)void loadDiagnostics()},15000);
 $('loginForm').onsubmit=async event=>{event.preventDefault();$('loginButton').disabled=true;$('loginError').textContent='';try{await api('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:$('password').value})});$('password').value='';await load()}catch(error){$('loginError').textContent=error.message}finally{$('loginButton').disabled=false}};
-$('refresh').onclick=load;$('range').onchange=load;$('logout').onclick=async()=>{await api('/api/admin/logout',{method:'POST'});$('dashboard').hidden=true;$('loginPanel').hidden=false;$('logout').hidden=true};void load();
+$('refresh').onclick=load;$('range').onchange=load;$('logout').onclick=async()=>{await api('/api/admin/logout',{method:'POST'});$('dashboard').hidden=true;$('loginPanel').hidden=false;$('logout').hidden=true};
+const adminTheme=$('adminTheme');if(adminTheme){const sync=()=>{const dark=document.documentElement.dataset.theme==='dark';adminTheme.textContent=dark?'浅色模式':'深色模式'};sync();adminTheme.onclick=()=>{const next=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=next;document.documentElement.style.colorScheme=next;localStorage.setItem('lp-theme',next);sync()}}
+void load();

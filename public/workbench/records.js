@@ -25,7 +25,12 @@ function recordStatus(item){
  const originalReady=getVersion(item,0)?.status==='completed';
  if(state==='failed')return {kind:'failed',label:originalReady?'润色失败 · 原文可用':'转写失败',hint:originalReady?'原文已保留，可重试润色。':'音频已保留，可重试转写。',retry:true};
  if(state==='completed'&&[1,2].some(level=>getVersion(item,level)?.status==='failed'))return {kind:'partial',label:'已完成 · 部分润色失败',hint:'原文可查看，可重试未完成的润色。',retry:true};
- return {kind:state,label:({queued:'排队中',transcribing:'转写中',polishing:'润色中 · 原文可看',completed:'已完成'})[state]||'已保存',hint:({queued:'任务已收到，无需重复提交。',transcribing:'正在识别音频，完成后自动显示。',polishing:'原文已生成，正在整理润色版本。'})[state]||''};
+ let etaHint='';
+ if(item.eta&&Number.isFinite(item.eta.remainingSeconds)){
+  const rem=item.eta.remainingSeconds;
+  etaHint=rem<=3?'即将完成':rem<60?'预计还需约 '+rem+' 秒':'预计还需约 '+Math.ceil(rem/60)+' 分钟';
+ }
+ return {kind:state,label:({queued:'排队中',transcribing:'转写中',polishing:'润色中 · 原文可看',completed:'已完成'})[state]||'已保存',hint:etaHint||({queued:'已接单，无需重复提交',transcribing:'正在识别，完成后自动显示',polishing:'原文已就绪，润色生成中'})[state]||''};
 }
 async function retryRecord(item,button){
  if(!item.cloudId){
@@ -80,7 +85,7 @@ function render(q = document.querySelector('.search').value) {
     const name = document.createElement('button');
     name.type = 'button';
     name.className = 'fileTitle';
-    name.textContent = item.name + (item.star ? ' ☆' : '');
+    name.textContent = item.name;
     name.title = item.name;
     name.onclick = () => openDoc(item.id);
 
@@ -115,8 +120,9 @@ function render(q = document.querySelector('.search').value) {
   }
   if (!matches.length) {
     const empty=document.createElement('div');empty.className='recordEmpty';empty.setAttribute('role','status');
-    empty.textContent=q?'没有找到匹配的记录。':cloudSyncError?'记录暂时加载失败，已提交的任务仍在后台处理。':!cloudLastSynced?'正在加载你的记录…':'还没有记录，上传一份音视频就能开始。';
+    empty.textContent=q?'没有找到匹配的记录':cloudSyncError?'记录暂时加载失败，已提交的任务仍在后台处理':!cloudLastSynced?'正在加载记录…':'还没有记录';
     if(cloudSyncError){const retry=document.createElement('button');retry.className='recordRetry';retry.textContent='重新加载';retry.onclick=()=>{void syncCloudJobs()};empty.append(retry)}
+    else if(!q&&cloudLastSynced){const startBtn=document.createElement('button');startBtn.type='button';startBtn.className='mint emptyAction';startBtn.textContent='去上传或录音';startBtn.onclick=()=>home();empty.append(startBtn)}
     rows.append(empty);
   }
 }
@@ -210,4 +216,4 @@ function exportRecord(kind) {
   exportDialog.close();
 }
 
-function view(s,b){scope=s;document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');sectiontitle.firstChild.textContent=b.textContent.trim().slice(1).trim()+' ';render()}function filter(t,b){type=t;document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active');render()}function openDoc(id){if(editing)endEdit(false);replacePanel.hidden=true;current=data.find(x=>x.id===id);projectVersion(current);noteSearch.hidden=true;noteSearch.value="";document.getElementById("filename").textContent=current.name;text.value=current.text??(current.upload?'暂无转写内容':sample);player.style.display=urls[id]?'block':'none';player.src=urls[id]||'';renderSegments();renderSummary();restoreAudio(id);editor.showModal();if(current.cloudId)void refreshJobDetail(current)}function save(){current.text=text.value;persist();void saveCloudItem(current);notify('文稿已保存')}text.oninput=()=>{current.text=text.value;persist()};function star(){current.star=!current.star;persist();render();notify(current.star?'已加入星标':'已取消星标')}function notify(s){toast.textContent=s;toast.style.display='block';setTimeout(()=>toast.style.display='none',2500)}
+let toastTimer;function view(s,b){scope=s;document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');sectiontitle.firstChild.textContent=b.textContent.trim().slice(1).trim()+' ';render()}function filter(t,b){type=t;document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active');render()}function openDoc(id){if(editing)endEdit(false);replacePanel.hidden=true;current=data.find(x=>x.id===id);if(!current){notify('记录不存在或已删除');return}projectVersion(current);noteSearch.hidden=true;noteSearch.value="";document.getElementById("filename").textContent=current.name;text.value=current.text??(current.upload?'暂无转写内容':sample);player.style.display=urls[id]?'block':'none';player.src=urls[id]||'';renderSegments();renderSummary();restoreAudio(id);editor.showModal();if(current.cloudId)void refreshJobDetail(current)}function save(){current.text=text.value;persist();void saveCloudItem(current);notify('文稿已保存')}text.oninput=()=>{current.text=text.value;persist()};function star(){current.star=!current.star;persist();render();notify(current.star?'已加入星标':'已取消星标')}function notify(s){toast.textContent=s;toast.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.style.display='none',2600)}

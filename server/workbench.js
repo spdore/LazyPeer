@@ -84,12 +84,46 @@ export class Workbench {
     return this.db.prepare('SELECT * FROM tasks WHERE id=? AND owner=? AND expires>? AND deleted=0').get(id, owner, now());
   }
 
+  estimateJob(row, processingInfo) {
+    if (!activeStates.includes(row.state)) return null;
+    const duration = Math.max(1, Number(row.duration) || 0);
+    const asrSeconds = Math.max(12, Math.round(duration * 0.18));
+    const polishSeconds = Math.max(12, Math.round(duration * 0.22));
+    const elapsed = processingInfo?.startedAt ? Math.max(0, Math.round((now() - processingInfo.startedAt) / 1000)) : 0;
+    if (row.state === 'queued') {
+      const ahead = this.db
+        .prepare(
+          "SELECT COUNT(*) AS count, COALESCE(SUM(duration), 0) AS seconds FROM tasks WHERE state IN ('queued','transcribing') AND deleted=0 AND expires>? AND created<?"
+        )
+        .get(now(), row.created);
+      const aheadSeconds = ahead.count ? Math.max(ahead.count * 10, Math.round(ahead.seconds * 0.18)) : 0;
+      const remainingSeconds = aheadSeconds + asrSeconds;
+      return {stage: 'queued', queueAhead: ahead.count, estimatedTotalSeconds: remainingSeconds, remainingSeconds};
+    }
+    if (row.state === 'transcribing') {
+      return {
+        stage: 'transcribing',
+        queueAhead: 0,
+        estimatedTotalSeconds: asrSeconds,
+        remainingSeconds: Math.max(0, asrSeconds - elapsed)
+      };
+    }
+    return {
+      stage: 'polishing',
+      queueAhead: 0,
+      estimatedTotalSeconds: polishSeconds,
+      remainingSeconds: Math.max(0, polishSeconds - elapsed)
+    };
+  }
+
   view(row) {
     const result = row.result ? JSON.parse(row.result) : {};
     const versions = row.result ? transcriptVersions(result, row.polish) : null;
     if (versions) for (const level of [1, 2]) if (versions[level]?.status === 'completed' && !versions[level].source) versions[level] = {...versions[level], source: 'legacy-text-model'};
+    const processingInfo = this.diagnostics.info(row);
     return {
-      processingInfo:this.diagnostics.info(row),
+      processingInfo,
+      eta: this.estimateJob(row, processingInfo),
       ...result, hotwordCount:JSON.parse(row.hotwords||'[]').length, taskSummary:sharedSummary(result), versions, requestKey:row.request_key, id: row.id, name: row.filename, state: row.state,
       duration: row.duration, diarize: Boolean(row.diarize), dialect: Boolean(row.dialect), polish: row.polish,
       createdAt: row.created, expiresAt: row.expires, failure: row.error || '',
@@ -330,6 +364,13 @@ export class Workbench {
     this.timer = setInterval(() => this.runNext().catch(error => console.error('Queue failed', error.name)), 1000);
     this.cleanupTimer = setInterval(() => this.cleanup().catch(error => console.error('Cleanup failed', error.name)), 3600000);
     void this.cleanup();
+  }
+
+  async gracefulClose(timeoutMs = 120000) {
+    clearInterval(this.timer);
+    clearInterval(this.cleanupTimer);
+    await this.queue.waitForIdle(timeoutMs);
+    this.db.close();
   }
 
   close() {

@@ -11,13 +11,13 @@ function speakerLabel(segment) {
 function createWorkingMask(kind){
  const mask=document.createElement('div');mask.className='workingMask';mask.setAttribute('role','status');mask.setAttribute('aria-live','polite');
  const card=document.createElement('div');card.className='workingCard';
- const icon=document.createElement('span');icon.className='workingIcon';icon.textContent='☕';icon.setAttribute('aria-hidden','true');
- const title=document.createElement('strong');title.textContent=kind==='summary'?'搭子正在划重点':kind==='polish'?'搭子正在整理这一版':'搭子正认真听着呢';
- const message=document.createElement('p');message.textContent=kind==='summary'?'总结中，你先喝口水，歇一小会儿。':kind==='polish'?'文稿整理中，你先伸个懒腰。':'转写中，你先伸个懒腰，交给搭子。';
- const dots=document.createElement('span');dots.className='workingDots';dots.textContent='● ● ●';dots.setAttribute('aria-hidden','true');
- card.append(icon,title,message,dots);
+ const icon=document.createElement('span');icon.className='workingIcon';icon.setAttribute('aria-hidden','true');
+ icon.innerHTML='<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line class="bar1" x1="4" y1="10" x2="4" y2="14"/><line class="bar2" x1="8" y1="7" x2="8" y2="17"/><line class="bar3" x1="12" y1="4" x2="12" y2="20"/><line class="bar4" x1="16" y1="7" x2="16" y2="17"/><line class="bar5" x1="20" y1="10" x2="20" y2="14"/></svg>';
+ const title=document.createElement('strong');title.textContent=kind==='summary'?'正在生成总结':kind==='polish'?'正在润色文稿':'正在语音转写';
+ const message=document.createElement('p');message.textContent=kind==='summary'?'总结中，稍候片刻':kind==='polish'?'原文已就绪，润色生成中':'可离开页面，完成后自动保存';
+ card.append(icon,title,message);
  if(kind!=='summary'&&typeof current!=='undefined'&&current?.cloudId){
-  if(current.cloudState==='queued'){title.textContent='搭子正在排队接单';message.textContent='文件已收到，轮到后会先生成原文。'}
+  if(current.cloudState==='queued'){title.textContent='排队处理中';message.textContent=current.eta?.queueAhead?'前面还有 '+current.eta.queueAhead+' 个任务':'已接单，即将开始转写'}
   const status=document.createElement('p');status.className='taskWaitStatus';status.textContent=taskWaitText();card.append(status);
  }
  mask.append(card);return mask;
@@ -25,7 +25,16 @@ function createWorkingMask(kind){
 function taskWaitText(){
  const start=current.processingInfo?.startedAt||current.transcribedAt||Date.now();
  const seconds=Math.max(0,Math.floor((Date.now()-start)/1000));
- return (current.cloudState==='queued'?'排队等待 ':'当前阶段已等待 ')+seconds+' 秒 · 任务 '+current.cloudId.slice(0,8)+(seconds>=300?'。处理较慢，音频已保留，无需重复上传。':'');
+ const eta=current.eta;
+ let estimate='';
+ if(eta&&Number.isFinite(eta.estimatedTotalSeconds)){
+  const remaining=Math.max(0,eta.estimatedTotalSeconds-seconds);
+  if(remaining<=3)estimate='即将完成';
+  else if(remaining<60)estimate='预计还需约 '+remaining+' 秒';
+  else estimate='预计还需约 '+Math.ceil(remaining/60)+' 分钟';
+ }
+ const prefix=estimate?estimate+' · ':'';
+ return prefix+(current.cloudState==='queued'?'已排队 ':'已等待 ')+seconds+' 秒'+(seconds>=300?' · 音频已保留，无需重传':'');
 }
 function updateTaskWait(){if(current?.cloudId){const status=document.querySelector('#segments .taskWaitStatus');if(status)status.textContent=taskWaitText();}}
 function speakerTurns(segments){

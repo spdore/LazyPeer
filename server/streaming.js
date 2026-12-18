@@ -19,9 +19,15 @@ export function packet(type,sequence,payload=Buffer.alloc(0)){
 }
 export function attachStreaming(server,workbench,env){
  const wss=new WebSocketServer({noServer:true,maxPayload:16384});const owners=new Set();
+ let draining=false;const drainWaiters=new Set();
+ const notifyDrain=()=>{if(!owners.size){for(const resolve of drainWaiters)resolve();drainWaiters.clear()}};
+ wss.activeSessions=()=>owners.size;
+ wss.beginDrain=()=>{draining=true};
+ wss.waitForDrain=(timeoutMs=120000)=>{draining=true;if(!owners.size)return Promise.resolve();return Promise.race([new Promise(resolve=>drainWaiters.add(resolve)),new Promise(resolve=>setTimeout(resolve,timeoutMs))])};
  const configuration=streamingUpstream(env);
  server.on('upgrade',(req,socket,head)=>{
   if(new URL(req.url,'http://localhost').pathname!=='/api/live-transcription'){socket.destroy();return}
+  if(draining){socket.end('HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\n\r\n');return}
   const origin=req.headers.origin;const expected=(req.headers['x-forwarded-proto']==='https'?'https':'http')+'://'+req.headers.host;
   const token=req.headers.cookie?.match(/(?:^|;\s*)lp_guest=([A-Za-z0-9_-]{43})(?:;|$)/)?.[1];const owner=token&&createHash('sha256').update(token).digest('hex');
   const valid=owner&&workbench.db.prepare('SELECT id FROM visitors WHERE id=?').get(owner);
@@ -31,7 +37,7 @@ export function attachStreaming(server,workbench,env){
    let sequence=1,ready=false,ended=false,closed=false;const id=randomUUID(),pending=new Set(),hotwords=workbench.vocabulary?.(owner)||[];
    const upstream=new WebSocket(configuration.url,{headers:configuration.headers,handshakeTimeout:15000,maxPayload:1024*1024});
    const send=data=>{if(client.readyState===WebSocket.OPEN)client.send(JSON.stringify(data))};
-   const cleanup=()=>{if(closed)return;closed=true;clearTimeout(timeout);clearTimeout(readyTimeout);clearTimeout(endTimeout);owners.delete(owner);upstream.terminate();if(client.isPaused)client.resume();if(client.readyState===WebSocket.OPEN)client.close(1000)};
+   const cleanup=()=>{if(closed)return;closed=true;clearTimeout(timeout);clearTimeout(readyTimeout);clearTimeout(endTimeout);owners.delete(owner);upstream.terminate();if(client.isPaused)client.resume();if(client.readyState===WebSocket.OPEN)client.close(1000);notifyDrain()};
    const fail=message=>{send({type:'error',message});cleanup()};
    const sendAudio = data => {
      if (data.length % 2 || data.length > 6400) {

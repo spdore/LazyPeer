@@ -24,13 +24,13 @@ function paintRecording(){
  const names={idle:'准备就绪',requesting:'等待麦克风授权',recording:'录音中',paused:'已暂停',stopping:'正在保存录音',review:'录音已结束',uploading:'正在上传录音',submitted:'已提交转写'};
  recElement('recordState').textContent=names[phase]||phase;recElement('recordEntryPanel').dataset.state=phase;recElement('recordClock').textContent=clock(Math.floor(liveRecording.seconds()));
  recElement('recordCaption').textContent=review?'先听一听，再交给搭子':submitted?'录音交给搭子了':phase==='paused'?'歇一会儿，搭子等你':'留住这一次对话';
- const messages={idle:'点击开始，首次使用需要允许麦克风权限。',requesting:'请在浏览器提示中允许使用麦克风。',recording:'录音中，请保持此页面打开；结束后再提交转写。',paused:'已暂停，暂停时间不计入录音时长。',stopping:'正在整理录音，请稍候。',review:'可修改名称、试听或下载备份，确认后提交转写。',uploading:'录音已在本机保留，上传完成前请勿关闭页面。',submitted:'先生成原文，再整理两档润色，可在我的记录查看。'};
- recElement('recordMessage').textContent=liveRecording.warning||(phase==='recording'&&recordMicQuiet?'暂未检测到明显声音，请检查麦克风是否静音或离麦克风更近一些。':messages[phase]);
- recElement('recordStart').hidden=phase!=='idle'&&phase!=='requesting';recElement('recordStart').disabled=phase==='requesting';recElement('recordStart').textContent=phase==='requesting'?'等待授权…':'开始录音';
+ const messages={idle:'点击下方按钮开始录音',requesting:'请在浏览器弹窗中允许麦克风权限',recording:'录音中 · 结束后点击提交转写',paused:'已暂停',stopping:'正在保存录音…',review:'试听无误后点击提交转写',uploading:'正在上传录音…',submitted:'已提交后台转写'};
+ recElement('recordMessage').textContent=liveRecording.warning||(phase==='recording'&&recordMicQuiet?'未检测到明显声音，请检查麦克风':messages[phase]);
+ recElement('recordStart').hidden=phase!=='idle'&&phase!=='requesting';recElement('recordStart').disabled=phase==='requesting';const startLabel=recElement('recordStart').querySelector('span');if(startLabel)startLabel.textContent=phase==='requesting'?'等待授权…':'开始录音';else recElement('recordStart').textContent=phase==='requesting'?'等待授权…':'开始录音';
  recElement('recordCancelPermission').hidden=phase!=='requesting';recElement('recordPause').hidden=!['recording','paused'].includes(phase);recElement('recordPause').textContent=phase==='paused'?'继续录音':'暂停';recElement('recordStop').hidden=!['recording','paused'].includes(phase);
  recElement('recordSubmit').hidden=!review&&!busy;recElement('recordSubmit').disabled=busy;recElement('recordSubmit').textContent=busy?'正在提交…':'提交转写';recElement('recordViewTask').hidden=!submitted;
  recElement('recordName').disabled=['requesting','stopping','uploading','submitted'].includes(phase);recElement('recordDownload').hidden=!liveRecording.file;recElement('recordDiscard').hidden=!review&&!submitted;recElement('recordDiscard').textContent=submitted?'再录一份':'重新录制';recElement('recordDownload').parentElement.hidden=!review&&!submitted;
- recElement('recordStorageHint').textContent=liveRecording.backupFailed?'此浏览器自动备份不可用，请结束后下载录音，勿直接关闭页面。':review?'录音已保留在当前浏览器，可先下载备份。':'录音期间请保持页面打开；结束后再提交转写。';
+ recElement('recordStorageHint').textContent=liveRecording.backupFailed?'请结束后下载备份':review?'已本地备份':'本地自动备份';
  recElement('recordPreviewRow').hidden=!review&&!submitted;recElement('recordAbandon').hidden=!review;recElement('recordPreview').hidden=!review&&!submitted;
  if(liveRecording.file&&recordPreviewFile!==liveRecording.file){recordPreviewFile=liveRecording.file;if(recordPreviewURL)URL.revokeObjectURL(recordPreviewURL);recordPreviewURL=URL.createObjectURL(liveRecording.file);recElement('recordPreview').src=recordPreviewURL}
  if(phase==='recording'&&liveRecording.stream&&!recordMeter)startRecordingMeter();

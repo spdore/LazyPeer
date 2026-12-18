@@ -17,7 +17,7 @@ export class VocabularyController{
   this.dialog.append(head,intro,actions,formats,this.column,this.mergeMode,label,this.editor,this.status,this.chips,element('p','最多 500 个词，每个词最多 80 个字符。热词辅助识别，不能保证完全纠正；同一浏览器身份会记住词表，换设备暂不同步。','vocabularyHelp'),footer);document.body.append(this.dialog);
   this.row.querySelector('button').onclick=()=>void this.open();this.row.querySelector('button').disabled=false;
  }
- renderSummary(){this.row.querySelector('p').textContent=this.saved.length?'已保存 '+this.saved.length+' 个词 · 后续文件、录音和实时字幕默认使用':'选填：人名、公司名、术语，保存后每次自动使用。';this.row.querySelector('button').textContent=this.saved.length?'查看 / 修改':'添加词表'}
+ renderSummary(){this.row.querySelector('p').textContent=this.saved.length?'已保存 '+this.saved.length+' 个词 · 自动生效':'人名、术语自动纠偏';this.row.querySelector('button').textContent=this.saved.length?'管理 ('+this.saved.length+')':'设置'}
  async load(){try{this.saved=(await this.api('/api/vocabulary')).words;this.renderSummary()}catch{this.row.querySelector('p').textContent='词表暂未同步，点击添加词表可重试。'}}
  setBusy(value){this.busy=value;this.saveButton.disabled=this.importButton.disabled=this.clearButton.disabled=this.editor.disabled=this.column.disabled=this.mergeMode.disabled=value}
  async open(){if(this.dialog.open)return;this.words=[...this.saved];this.editor.value=this.words.join('\n');this.column.hidden=true;this.mergeMode.hidden=true;this.preview();this.dialog.showModal();this.setBusy(true);try{this.saved=(await this.api('/api/vocabulary')).words;this.words=[...this.saved];this.editor.value=this.words.join('\n');this.renderSummary();this.preview()}catch(error){this.status.textContent='无法读取已有词表：'+error.message;this.setBusy(false);this.saveButton.disabled=true;return}this.setBusy(false)}

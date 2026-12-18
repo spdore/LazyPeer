@@ -11,7 +11,7 @@ function entry(parent,file,meta,action,click,progress=0){
  const icon=document.createElement('i');icon.className='queueMediaIcon';icon.setAttribute('aria-hidden','true');icon.innerHTML='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 10v4m4-7v10m4-13v16m4-13v10m4-7v4"/></svg>';
  const body=document.createElement('div');const isPending=parent===queue;
  const name=document.createElement(isPending?'button':'strong');name.textContent=isPending?pendingFileName(file):file.name;
- if(isPending){name.type='button';name.className='queueFileName';name.title='点击修改上传名称';name.setAttribute('aria-label','重命名上传文件：'+pendingFileName(file));name.onclick=()=>openRename({name:pendingFileName(file)},file);const edit=document.createElement('span');edit.className='queueRenameHint';edit.textContent=' ✎';name.append(edit)}
+ if(isPending){name.type='button';name.className='queueFileName';name.title='点击重命名';name.setAttribute('aria-label','重命名上传文件：'+pendingFileName(file));name.onclick=()=>openRename({name:pendingFileName(file)},file);const edit=document.createElement('span');edit.className='queueRenameHint';edit.setAttribute('aria-hidden','true');edit.innerHTML='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m13.5 6.5 4 4M4 20l1-5L15.5 4.5a2.8 2.8 0 0 1 4 4L9 19l-5 1Z"/></svg>';name.append(edit)}
  const sub=document.createElement('small');sub.textContent=meta;body.append(name,sub);row.append(icon,body);
  if(action){const button=document.createElement('button');button.className='secondary';button.textContent=action;button.onclick=click;row.append(button)}parent.append(row);
 }
@@ -121,11 +121,32 @@ function setPageNavigation(page){for(const button of document.querySelectorAll('
 let heroDemoTimer;
 function playHeroDemo(){
  const stage=document.getElementById('heroDemo'),output=document.getElementById('heroDemoText'),button=document.getElementById('heroReplay');
- if(button.disabled)return;
- const phrase='把那些来不及记下的话，变成随时找得到的文字。';
+ if(!stage||!output||button?.disabled)return;
+ const phrase='把来不及记下的话，变成随时找得到的文字。';
  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){output.textContent=phrase;return}
- clearInterval(heroDemoTimer);button.disabled=true;output.textContent='';stage.classList.remove('is-playing');void stage.offsetWidth;stage.classList.add('is-playing');let n=0;
- heroDemoTimer=setInterval(()=>{output.textContent=phrase.slice(0,++n);if(n>=phrase.length){clearInterval(heroDemoTimer);stage.classList.remove('is-playing');button.disabled=false;button.textContent='再看一遍'}},65);
+ clearInterval(heroDemoTimer);if(button)button.disabled=true;output.textContent='';stage.classList.remove('is-playing');void stage.offsetWidth;stage.classList.add('is-playing');let n=0;
+ heroDemoTimer=setInterval(()=>{output.textContent=phrase.slice(0,++n);if(n>=phrase.length){clearInterval(heroDemoTimer);stage.classList.remove('is-playing');if(button)button.disabled=false}},60);
+}
+function applyTheme(theme, persistChoice = false) {
+ const next = theme === 'dark' ? 'dark' : 'light';
+ document.documentElement.dataset.theme = next;
+ document.documentElement.style.colorScheme = next;
+ if (persistChoice) localStorage.setItem('lp-theme', next);
+ for (const btn of document.querySelectorAll('[data-theme-toggle]')) {
+  const label = next === 'dark' ? '切换到浅色模式' : '切换到深色模式';
+  btn.setAttribute('aria-label', label);
+  btn.title = label;
+ }
+}
+function toggleTheme() {
+ applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark', true);
+}
+if (typeof window !== 'undefined' && window.matchMedia) {
+ const mediaTheme = window.matchMedia('(prefers-color-scheme: dark)');
+ mediaTheme.addEventListener?.('change', e => {
+  if (!localStorage.getItem('lp-theme')) applyTheme(e.matches ? 'dark' : 'light', false);
+ });
+ applyTheme(document.documentElement.dataset.theme || (mediaTheme.matches ? 'dark' : 'light'), false);
 }
 function returnHomeFromDoc(){
  if(editing)endEdit(true);
@@ -142,8 +163,8 @@ editor.addEventListener('cancel',event=>{event.preventDefault();returnRecordsFro
 function home(){setPageNavigation('home');landing.hidden=false;document.getElementById('records').hidden=true;window.scrollTo(0,0)}
 function records(){if(typeof recordingBusy==='function'&&recordingBusy()&&liveRecording?.phase!=='uploading'){notify('录音尚未结束，请先结束录音再离开');return}setPageNavigation('records');landing.hidden=true;document.getElementById('records').hidden=false;scope='all';render();void syncCloudJobs();window.scrollTo(0,0)}
 function mode(){home()}
-function consent(action){if(sessionStorage.getItem('lazypeer-guest-consent-v2'))action();else{consentAction=action;consentBox.showModal()}}
-function acceptConsent(){sessionStorage.setItem('lazypeer-guest-consent-v2','1');consentBox.close();consentAction?.();consentAction=null}
+function consent(action){localStorage.setItem('lazypeer-guest-consent-v2','1');action?.()}
+function acceptConsent(){localStorage.setItem('lazypeer-guest-consent-v2','1');consentBox.close();consentAction?.();consentAction=null}
 
 function openUploadSelection(files) {
   void quickUpload(files).catch(() => notify('无法打开提交窗口，请刷新页面后重试'));

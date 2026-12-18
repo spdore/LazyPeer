@@ -41,6 +41,22 @@ export class TaskQueue {
     this.recognize = recognize;
     this.polish = polish;
     this.encodeWav = encodeWav || encodePcm;
+    this.draining = false;
+    this.activePromise = null;
+  }
+
+  stopAccepting() {
+    this.draining = true;
+    this.wake?.();
+  }
+
+  async waitForIdle(timeoutMs = 120000) {
+    this.stopAccepting();
+    if (!this.activePromise) return;
+    await Promise.race([
+      this.activePromise.catch(() => {}),
+      new Promise((resolve) => setTimeout(resolve, timeoutMs))
+    ]);
   }
 
   async audioForm(row, level, preparedAudio) {
@@ -309,11 +325,16 @@ export class TaskQueue {
   }
 
   async drain(polishMany) {
+    if (this.draining) return;
     if (this.busy) {
       this.wake?.();
       return;
     }
     this.busy = true;
+    let releaseIdle;
+    this.activePromise = new Promise((resolve) => {
+      releaseIdle = resolve;
+    });
     const active = new Map();
     const launch = (lane, row, work) => {
       const promise = work.call(this, row).finally(() => active.delete(lane));
@@ -323,7 +344,7 @@ export class TaskQueue {
       while (true) {
         // One reserved lane for original ASR and one bounded lane for native versions 1/2.
         // A long optional version cannot block the next user's original.
-        if (!active.has('original')) {
+        if (!this.draining && !active.has('original')) {
           const row = this.db
             .prepare(
               "SELECT * FROM tasks WHERE state='queued' AND deleted=0 AND expires>? ORDER BY created LIMIT 1"
@@ -331,7 +352,7 @@ export class TaskQueue {
             .get(now());
           if (row) launch('original', row, this.runOriginal);
         }
-        if (!active.has('polish')) {
+        if (!this.draining && !active.has('polish')) {
           const row = this.db
             .prepare(
               "SELECT * FROM tasks WHERE state='polishing' AND deleted=0 AND expires>? ORDER BY created LIMIT 1"
@@ -352,6 +373,8 @@ export class TaskQueue {
     } finally {
       this.busy = false;
       this.wake = null;
+      this.activePromise = null;
+      releaseIdle();
     }
   }
 }

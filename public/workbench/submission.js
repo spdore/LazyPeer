@@ -173,11 +173,21 @@ async function submitQueue() {
 async function upload(file, job) {
   const error = mediaFileError(file);
   if (error) { notify(error); return; }
+  let prepTimer = null;
   try {
     job.state = '检查并准备音频';
-    paintProgress();
-    const prepareStarted=Date.now();
+    const prepareStarted = Date.now();
+    const estimatedPrepSeconds = Math.max(4, Math.min(45, Math.round((file.size || 0) / 1_500_000) + 4));
+    job.etaSeconds = estimatedPrepSeconds;
+    paintProgress(job);
+    prepTimer = setInterval(() => {
+      if (job.state !== '检查并准备音频') { clearInterval(prepTimer); prepTimer = null; return; }
+      const elapsed = Math.floor((Date.now() - prepareStarted) / 1000);
+      job.etaSeconds = Math.max(0, estimatedPrepSeconds - elapsed);
+      paintProgress(job);
+    }, 1000);
     const {audio, duration} = await prepareAudio(file);
+    if (prepTimer) { clearInterval(prepTimer); prepTimer = null; }
     const prepareMs=Date.now()-prepareStarted;
     if (duration > 3600.15) throw Error('超过 1 小时，暂不支持上传');
     if (!guestQuota) updateQuota(await apiJSON('/api/session'));
@@ -188,6 +198,7 @@ async function upload(file, job) {
     form.set('prepare_ms',String(prepareMs));
     form.set('diarize', job.diarize ? '1' : '0');
     form.set('polish', String(job.polish));
+    const uploadStarted = Date.now();
     const response = await new Promise((resolve, reject) => {
       const xhr = new XMLHttpRequest();
       xhr.open('POST', '/api/jobs');
@@ -196,9 +207,14 @@ async function upload(file, job) {
       xhr.upload.onprogress = event => {
         job.state = '上传中';
         job.progress = event.lengthComputable ? Math.round(100 * event.loaded / event.total) : null;
-        paintProgress();
+        if (event.lengthComputable && event.loaded > 0) {
+          const elapsedSec = Math.max(0.2, (Date.now() - uploadStarted) / 1000);
+          const speed = event.loaded / elapsedSec;
+          job.etaSeconds = speed > 0 ? Math.max(1, Math.round((event.total - event.loaded) / speed)) : null;
+        }
+        paintProgress(job);
       };
-      xhr.upload.onload = () => { job.state = '检查文件'; paintProgress(); };
+      xhr.upload.onload = () => { job.state = '检查文件'; job.etaSeconds = 3; paintProgress(job); };
       xhr.onload = () => {
         try {
           const value = JSON.parse(xhr.responseText);
@@ -216,28 +232,38 @@ async function upload(file, job) {
     // Keep that newer state and reuse the same card rather than adding another one.
     if(job.item.cloudId!==response.job.id)job.item=mergeCloudJob(response.job);
     job.state = cloudStates[job.item.cloudState]||cloudStates[response.job.state];
-    persist(); render(); paintProgress();
+    job.etaSeconds = job.item.eta?.remainingSeconds ?? null;
+    persist(); render(); paintProgress(job);
     if (current === job.item && editor.open) void restoreAudio(job.item.id);
-    notify('任务已保存，可关闭页面稍后查看');
+    notify('已开始转写，可关闭页面稍后查看');
   } catch (error) {
+    if (prepTimer) { clearInterval(prepTimer); prepTimer = null; }
     if(job.item.cloudId){
-      job.state=cloudStates[job.item.cloudState];persist();render();paintProgress();
-      notify('已从后台找回任务，文件已接受，无需重复上传');return;
+      job.state=cloudStates[job.item.cloudState];persist();render();paintProgress(job);
+      notify('已从后台找回任务，无需重复上传');return;
     }
     job.state=error.submissionUncertain?'正在确认提交':'失败';
+    job.etaSeconds=null;
     Object.assign(job.item,{processing:!!error.submissionUncertain,error:!error.submissionUncertain,failure:error.submissionUncertain?'':error.message,submissionUncertain:!!error.submissionUncertain,submissionStatus:error.submissionUncertain?'正在确认提交':'提交失败'});
     render();
     if(current===job.item&&editor.open)renderSegments();
-    paintProgress();notify(error.message);void syncCloudJobs();
+    paintProgress(job);notify(error.message);void syncCloudJobs();
   }
 }
 
 function paintProgress(job = activeBatch[0]) {
   if (!job) return;
+  const formatEta = seconds => {
+    if (!Number.isFinite(seconds)) return '';
+    if (seconds <= 3) return '即将完成';
+    if (seconds < 60) return '预计还需约 ' + Math.round(seconds) + ' 秒';
+    return '预计还需约 ' + Math.ceil(seconds / 60) + ' 分钟';
+  };
   const measuredUpload = job.state === '上传中' && Number.isFinite(job.progress);
   const label = measuredUpload ? '正在上传 ' + job.progress + '%' : job.state;
+  const etaText = formatEta(job.etaSeconds);
   if (job.item?.pendingSubmission && job.item.processing) {
-    job.item.submissionStatus = label;
+    job.item.submissionStatus = label + (etaText ? ' · ' + etaText : '');
     if (current === job.item && editor.open) renderSegments();
     render();
   }
@@ -246,8 +272,8 @@ function paintProgress(job = activeBatch[0]) {
   uploadProgress.hidden = Boolean(job.item?.cloudId || job.item?.error || job.item?.submissionUncertain);
   if (measuredUpload) uploadProgress.value = job.progress;
   else uploadProgress.removeAttribute('value');
-  progressSteps.textContent = job.item?.cloudId ? '任务已保存，后台会继续处理。'
-    : job.item?.error ? '可在转换记录中重试。'
-    : job.item?.submissionUncertain ? '正在确认文件是否已收到，请查看转换记录。'
-    : '上传完成前请保持当前页面打开。';
+  progressSteps.textContent = job.item?.cloudId ? (etaText ? '已提交后台 · ' + etaText : '任务已保存，后台会继续处理。')
+    : job.item?.error ? '可在我的记录中重试。'
+    : job.item?.submissionUncertain ? '正在确认文件是否已收到，请查看我的记录。'
+    : (etaText ? etaText + ' · ' : '') + '上传完成前请保持页面打开';
 }

@@ -1,0 +1,27 @@
+[Unit]
+Description=Lazy Peer file transcription (slot %i)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=lazypeer
+WorkingDirectory=/opt/lazypeer-current
+EnvironmentFile=/etc/lazypeer.env
+EnvironmentFile=-/etc/lazypeer-teleai.env
+Environment=PORT=%i
+Environment=DATA_DIRECTORY=/var/lib/lazypeer
+Environment=GRACEFUL_SHUTDOWN_MS=120000
+ExecStart=/usr/bin/node /opt/lazypeer-current/server/index.js
+KillSignal=SIGTERM
+TimeoutStopSec=180
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+StateDirectory=lazypeer
+
+[Install]
+WantedBy=multi-user.target

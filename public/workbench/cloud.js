@@ -7,9 +7,35 @@ let cloudSyncError=false;
 const detailRequests=new Set();
 let submittingFile = false;
 const dirtyCloudItems = new Set();
+let loadedAppVersion = null;
+let pendingAppUpdate = false;
+
+function isUserBusyForReload() {
+  if (submittingFile) return true;
+  if (typeof editing !== 'undefined' && editing) return true;
+  if (typeof recordingBusy === 'function' && recordingBusy()) return true;
+  if (typeof progressBox !== 'undefined' && progressBox?.open) return true;
+  return false;
+}
+
+function maybeShowUpdateBanner() {
+  if (!pendingAppUpdate || isUserBusyForReload()) return;
+  const banner = document.getElementById('updateBanner');
+  if (banner) banner.hidden = false;
+}
+
+function checkAppVersion(version) {
+  if (!version) return;
+  if (!loadedAppVersion) { loadedAppVersion = version; return; }
+  if (loadedAppVersion !== version) {
+    pendingAppUpdate = true;
+    maybeShowUpdateBanner();
+  }
+}
 
 async function apiJSON(path, options = {}) {
   const response = await fetch(apiOrigin + path, {...options, signal: options.signal || AbortSignal.timeout(20000), credentials: 'same-origin'});
+  checkAppVersion(response.headers.get('x-app-version'));
   let body;
   try { body = await response.json(); } catch { throw Error('服务响应异常，请稍后重试'); }
   if (body.quota) updateQuota(body.quota);
@@ -19,8 +45,8 @@ async function apiJSON(path, options = {}) {
 
 function updateQuota(quota) {
   guestQuota = quota;
-  guestAllowance.textContent = '今日剩余 ' + quota.remainingFiles + ' 次 · 每次最长 1 小时';
-  retentionHint.textContent = '免登录使用 · 记录与音频保存 ' + quota.retentionDays + ' 天';
+  guestAllowance.textContent = '今日剩 ' + quota.remainingFiles + ' 次';
+  retentionHint.textContent = '保存 ' + quota.retentionDays + ' 天';
 }
 
 function mergeCloudJob(job) {
@@ -59,7 +85,7 @@ function mergeCloudJob(job) {
   const draft = {
     alignment: 'verbose', name: job.name, duration: clock(job.duration), text: job.text || '', segments: job.segments || [],
     processing: ['queued', 'transcribing', 'polishing'].includes(job.state),
-    attempts:job.attempts, error: job.state === 'failed', failure: job.failure, cloudState: job.state, processingInfo:job.processingInfo,
+    attempts:job.attempts, error: job.state === 'failed', failure: job.failure, cloudState: job.state, processingInfo:job.processingInfo, eta:job.eta||null,
     expiresAt: job.expiresAt, createdAt: job.createdAt, transcribedAt: job.createdAt, original: job.original,
     taskSummary: job.taskSummary, summaries: job.summaries, dialect: job.dialect, versions: job.versions, polishProgress: job.polishProgress, polish: job.polish, diarize: job.diarize, polishStatus: job.polishStatus, polishError: job.polishError,
   };
@@ -107,11 +133,12 @@ async function syncCloudJobs() {
       job.state = cloudStates[job.item.cloudState] || job.state;
     }
     paintImport();
-    cloudConnection.textContent = '上传完成后可关闭页面，任务会继续处理。';
+    cloudConnection.textContent = '';
+    maybeShowUpdateBanner();
   } catch(error) {
     cloudSyncError=true;render();
     console.warn('Task list sync failed',error.name);
-    cloudConnection.textContent = '记录同步暂时失败，已提交的任务会继续处理，正在自动重连。';
+    cloudConnection.textContent = '正在重连服务，已提交任务不受影响';
   } finally { cloudSyncing = false; }
 }
 
@@ -132,6 +159,7 @@ async function saveCloudItem(item) {
 
 async function deleteRecord(item) {
   if (item.processing) return;
+  if (typeof confirm === 'function' && !confirm('删除「' + item.name + '」？删除后无法恢复。')) return;
   try {
     if (item.cloudId) {
       await apiJSON('/api/jobs/' + item.cloudId, {method: 'DELETE'});
