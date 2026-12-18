@@ -27,11 +27,12 @@ function taskWaitText(){
  const seconds=Math.max(0,Math.floor((Date.now()-start)/1000));
  const eta=current.eta;
  let estimate='';
- if(eta&&Number.isFinite(eta.estimatedTotalSeconds)){
-  const remaining=Math.max(0,eta.estimatedTotalSeconds-seconds);
+ if(eta&&Number.isFinite(eta.remainingSeconds)){
+  const sinceSync=current.etaSyncedAt?Math.max(0,Math.floor((Date.now()-current.etaSyncedAt)/1000)):0;
+  const remaining=Math.max(0,eta.remainingSeconds-sinceSync);
   if(remaining<=3)estimate='即将完成';
-  else if(remaining<60)estimate='预计还需约 '+remaining+' 秒';
-  else estimate='预计还需约 '+Math.ceil(remaining/60)+' 分钟';
+  else if(remaining<60)estimate='参考剩余约 '+remaining+' 秒';
+  else estimate='参考剩余约 '+Math.ceil(remaining/60)+' 分钟';
  }
  const prefix=estimate?estimate+' · ':'';
  return prefix+(current.cloudState==='queued'?'已排队 ':'已等待 ')+seconds+' 秒'+(seconds>=300?' · 音频已保留，无需重传':'');

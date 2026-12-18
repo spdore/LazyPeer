@@ -53,6 +53,10 @@ const progCtx = {
 };
 vm.createContext(progCtx);
 vm.runInContext(scripts.slice(scripts.indexOf('function paintProgress('), scripts.indexOf('let liveRecording=')), progCtx);
+progCtx.paintProgress({file: {name: 'meeting.mp3'}, state: '检查并准备音频', prepProgress: 60, etaSeconds: 8});
+assert.match(progCtx.progressNumber.textContent, /准备音频 60%/);
+assert.equal(progCtx.uploadProgress.value, 60);
+assert.match(progCtx.progressSteps.textContent, /预计还需约 8 秒/);
 progCtx.paintProgress({file: {name: 'meeting.mp3'}, state: '上传中', progress: 42, etaSeconds: 18});
 assert.match(progCtx.progressNumber.textContent, /42%/);
 assert.match(progCtx.progressSteps.textContent, /预计还需约 18 秒/);
@@ -98,7 +102,16 @@ try {
   const body = await created.json();
   assert.ok(body.job.eta, 'Queued job should include ETA');
   assert.equal(body.job.eta.stage, 'queued');
-  assert.ok(body.job.eta.remainingSeconds >= 12);
+  assert.ok(body.job.eta.remainingSeconds >= 4);
+
+  // Calibrate from real historical SQLite task_events (3 samples at 0.10x ratio for level 0).
+  for (let i = 0; i < 3; i++) {
+    wb.diagnostics.record(body.job.id, 'asr', 'response_received', {level: 0, elapsedMs: 60000});
+  }
+  wb._rateCache = null;
+  const calibratedRates = wb.historicalRates();
+  assert.equal(calibratedRates.calibrated, true);
+  assert.ok(Math.abs(calibratedRates.rates[0] - 0.10) < 0.005);
 
   await wb.runNext();
   const doneRes = await handleRequest(new Request('https://test/api/jobs/' + body.job.id, {headers: {cookie}}), wb.env, wb);

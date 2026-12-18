@@ -85,7 +85,7 @@ function mergeCloudJob(job) {
   const draft = {
     alignment: 'verbose', name: job.name, duration: clock(job.duration), text: job.text || '', segments: job.segments || [],
     processing: ['queued', 'transcribing', 'polishing'].includes(job.state),
-    attempts:job.attempts, error: job.state === 'failed', failure: job.failure, cloudState: job.state, processingInfo:job.processingInfo, eta:job.eta||null,
+    attempts:job.attempts, error: job.state === 'failed', failure: job.failure, cloudState: job.state, processingInfo:job.processingInfo, eta:job.eta||null, etaSyncedAt:Date.now(),
     expiresAt: job.expiresAt, createdAt: job.createdAt, transcribedAt: job.createdAt, original: job.original,
     taskSummary: job.taskSummary, summaries: job.summaries, dialect: job.dialect, versions: job.versions, polishProgress: job.polishProgress, polish: job.polish, diarize: job.diarize, polishStatus: job.polishStatus, polishError: job.polishError,
   };

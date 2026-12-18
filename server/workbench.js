@@ -84,35 +84,84 @@ export class Workbench {
     return this.db.prepare('SELECT * FROM tasks WHERE id=? AND owner=? AND expires>? AND deleted=0').get(id, owner, now());
   }
 
-  estimateJob(row, processingInfo) {
+  historicalRates() {
+    if (this._rateCache && now() - this._rateCache.at < 60000) return this._rateCache.rates;
+    const defaults = {0: 0.05, 1: 0.14, 2: 0.14};
+    const buckets = {0: [], 1: [], 2: []};
+    const rows = this.db
+      .prepare(
+        "SELECT e.details, t.duration FROM task_events e JOIN tasks t ON e.job=t.id WHERE e.stage='asr' AND e.state='response_received' AND t.duration>=5 ORDER BY e.id DESC LIMIT 90"
+      )
+      .all();
+    for (const row of rows) {
+      try {
+        const d = JSON.parse(row.details);
+        if (d.level in buckets && Number.isFinite(d.elapsedMs) && d.elapsedMs > 0 && row.duration > 0) {
+          const ratio = d.elapsedMs / 1000 / row.duration;
+          if (ratio > 0.005 && ratio < 2) buckets[d.level].push(ratio);
+        }
+      } catch {}
+    }
+    const rates = {...defaults};
+    let calibrated = false;
+    for (const level of [0, 1, 2]) {
+      const list = buckets[level].sort((a, b) => a - b);
+      if (list.length >= 3) {
+        rates[level] = list[Math.floor(list.length / 2)];
+        calibrated = true;
+      }
+    }
+    const result = {rates, calibrated};
+    this._rateCache = {at: now(), rates: result};
+    return result;
+  }
+
+  estimateJob(row, processingInfo, versions) {
     if (!activeStates.includes(row.state)) return null;
-    const duration = Math.max(1, Number(row.duration) || 0);
-    const asrSeconds = Math.max(12, Math.round(duration * 0.18));
-    const polishSeconds = Math.max(12, Math.round(duration * 0.22));
+    const {rates, calibrated} = this.historicalRates();
+    const estLevel = (level, dur) => Math.max(4, Math.round(Math.max(1, Number(dur) || 0) * rates[level]));
+    const asrSeconds = estLevel(0, row.duration);
     const elapsed = processingInfo?.startedAt ? Math.max(0, Math.round((now() - processingInfo.startedAt) / 1000)) : 0;
     if (row.state === 'queued') {
-      const ahead = this.db
+      const aheadRows = this.db
         .prepare(
-          "SELECT COUNT(*) AS count, COALESCE(SUM(duration), 0) AS seconds FROM tasks WHERE state IN ('queued','transcribing') AND deleted=0 AND expires>? AND created<?"
+          "SELECT id, state, duration FROM tasks WHERE state IN ('queued','transcribing') AND deleted=0 AND expires>? AND created<?"
         )
-        .get(now(), row.created);
-      const aheadSeconds = ahead.count ? Math.max(ahead.count * 10, Math.round(ahead.seconds * 0.18)) : 0;
+        .all(now(), row.created);
+      let aheadSeconds = 0;
+      for (const task of aheadRows) {
+        let taskEst = estLevel(0, task.duration);
+        if (task.state === 'transcribing') {
+          const info = this.diagnostics.info(task);
+          const taskElapsed = info?.startedAt ? Math.max(0, Math.round((now() - info.startedAt) / 1000)) : 0;
+          taskEst = Math.max(3, taskEst - taskElapsed);
+        }
+        aheadSeconds += taskEst;
+      }
       const remainingSeconds = aheadSeconds + asrSeconds;
-      return {stage: 'queued', queueAhead: ahead.count, estimatedTotalSeconds: remainingSeconds, remainingSeconds};
+      return {stage: 'queued', queueAhead: aheadRows.length, estimatedTotalSeconds: remainingSeconds, remainingSeconds, calibrated};
     }
     if (row.state === 'transcribing') {
       return {
         stage: 'transcribing',
         queueAhead: 0,
         estimatedTotalSeconds: asrSeconds,
-        remainingSeconds: Math.max(0, asrSeconds - elapsed)
+        remainingSeconds: Math.max(0, asrSeconds - elapsed),
+        calibrated
       };
     }
+    const pendingLevels = [1, 2].filter(level => versions?.[level]?.status !== 'completed');
+    const pendingTotal = pendingLevels.reduce((sum, level) => sum + estLevel(level, row.duration), 0);
+    const currentStageStart = this.db
+      .prepare("SELECT at FROM task_events WHERE job=? AND stage='asr' AND state='started' ORDER BY id DESC LIMIT 1")
+      .get(row.id)?.at;
+    const currentElapsed = currentStageStart ? Math.max(0, Math.round((now() - currentStageStart) / 1000)) : elapsed;
     return {
       stage: 'polishing',
       queueAhead: 0,
-      estimatedTotalSeconds: polishSeconds,
-      remainingSeconds: Math.max(0, polishSeconds - elapsed)
+      estimatedTotalSeconds: pendingTotal,
+      remainingSeconds: Math.max(0, pendingTotal - currentElapsed),
+      calibrated
     };
   }
 
@@ -123,7 +172,7 @@ export class Workbench {
     const processingInfo = this.diagnostics.info(row);
     return {
       processingInfo,
-      eta: this.estimateJob(row, processingInfo),
+      eta: this.estimateJob(row, processingInfo, versions),
       ...result, hotwordCount:JSON.parse(row.hotwords||'[]').length, taskSummary:sharedSummary(result), versions, requestKey:row.request_key, id: row.id, name: row.filename, state: row.state,
       duration: row.duration, diarize: Boolean(row.diarize), dialect: Boolean(row.dialect), polish: row.polish,
       createdAt: row.created, expiresAt: row.expires, failure: row.error || '',

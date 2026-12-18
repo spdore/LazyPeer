@@ -67,10 +67,22 @@ function audioConversionWorker() {
       const media = probe('source');
       if (!media?.streams?.length) throw Error('无法读取此音视频文件，请检查文件是否损坏');
       if (!media.streams.some(stream => stream.codec_type === 'audio')) throw Error('文件没有音轨');
-      const durations = [media.format?.duration, ...media.streams.map(stream => stream.duration)];
-      if (durations.some(duration => Number(duration) > maxDuration)) throw Error('单文件时长不能超过 1 小时');
+      const durations = [media.format?.duration, ...media.streams.map(stream => stream.duration)].map(Number).filter(Number.isFinite);
+      if (durations.some(duration => duration > maxDuration)) throw Error('单文件时长不能超过 1 小时');
+      const sourceDuration = durations.length ? Math.max(...durations) : 0;
 
-      core.setLogger(() => {});
+      let lastProgressAt = 0;
+      core.setLogger(({message}) => {
+        if (!sourceDuration || typeof message !== 'string') return;
+        const match = message.match(/time=(\d+):(\d+):(\d+(?:\.\d+)?)/);
+        if (!match) return;
+        const now = Date.now();
+        if (now - lastProgressAt < 250) return;
+        lastProgressAt = now;
+        const processed = Number(match[1]) * 3600 + Number(match[2]) * 60 + Number(match[3]);
+        const ratio = Math.min(0.99, Math.max(0, processed / sourceDuration));
+        self.postMessage({type: 'progress', ratio, processed, total: sourceDuration});
+      });
       const status = core.exec(
         '-i', 'source', '-map', '0:a:0', '-vn', '-ac', '1', '-ar', '16000',
         '-c:a', 'libmp3lame', '-b:a', '48k', '-t', String(maxDuration + 1), 'audio.mp3'
@@ -91,7 +103,7 @@ function audioConversionWorker() {
   };
 }
 
-async function prepareAudio(input) {
+async function prepareAudio(input, onProgress) {
   const workerURL = URL.createObjectURL(new Blob(['(' + audioConversionWorker.toString() + ')()'], {type: 'text/javascript'}));
   let worker;
   let timeout;
@@ -99,7 +111,10 @@ async function prepareAudio(input) {
     worker = new Worker(workerURL);
     const {audio, parts, duration} = await new Promise((resolve, reject) => {
       timeout = setTimeout(() => reject(Error('音频转换超时，请重试')), 360_000);
-      worker.onmessage = ({data}) => data.error ? reject(Error(data.error)) : resolve(data);
+      worker.onmessage = ({data}) => {
+        if (data?.type === 'progress') { onProgress?.(data); return; }
+        data.error ? reject(Error(data.error)) : resolve(data);
+      };
       worker.onerror = () => reject(Error('音频转换失败，请重试'));
       worker.postMessage({input, maxDuration: maxDurationSeconds});
     });
