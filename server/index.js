@@ -1,5 +1,5 @@
 import {createHash} from 'node:crypto';
-import {statSync} from 'node:fs';
+import {realpathSync, statSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {createHttpServer} from './http-server.js';
 import {json} from './http-response.js';
@@ -59,7 +59,13 @@ export async function handleRequest(request, env = process.env, workbench) {
   return serveStatic(request, pathname);
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+const isMainEntry = () => {
+  if (!process.argv[1]) return false;
+  try { return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url)); }
+  catch { return process.argv[1] === fileURLToPath(import.meta.url); }
+};
+
+if (isMainEntry()) {
   const workbench = new Workbench({
     directory: process.env.DATA_DIRECTORY || fileURLToPath(new URL('../data/', import.meta.url)),
     env: process.env, recognize: transcribe,

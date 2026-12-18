@@ -12,7 +12,7 @@ EnvironmentFile=-/etc/lazypeer-teleai.env
 Environment=PORT=%i
 Environment=DATA_DIRECTORY=/var/lib/lazypeer
 Environment=GRACEFUL_SHUTDOWN_MS=120000
-ExecStart=/usr/bin/node /opt/lazypeer-current/server/index.js
+ExecStart=/usr/bin/env PORT=%i /usr/bin/node /opt/lazypeer-current/server/index.js
 KillSignal=SIGTERM
 TimeoutStopSec=180
 Restart=on-failure
