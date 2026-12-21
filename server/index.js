@@ -3,7 +3,7 @@ import {realpathSync, statSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {createHttpServer} from './http-server.js';
 import {json} from './http-response.js';
-import {serveStatic} from './static-files.js';
+import {serveStatic, tryServeStaticFast} from './static-files.js';
 import {attachStreaming} from './streaming.js';
 import {transcribe, transcriptionConfigured} from './transcription.js';
 import {serveTeleaiTransfer, transferPath} from './teleai.js';
@@ -79,7 +79,37 @@ if (isMainEntry()) {
     env: process.env, recognize: transcribe,
   });
   workbench.start();
-  const server = createHttpServer(request => handleRequest(request, process.env, workbench));
+  const configured = transcriptionConfigured(process.env);
+  const fastHandler = (incoming, outgoing, pathname) => {
+    if (pathname === '/health') {
+      const version = currentAppVersion(process.env);
+      const body = serviceDraining
+        ? Buffer.from(JSON.stringify({ok: false, draining: true, version}))
+        : Buffer.from(JSON.stringify({ok: true, version, transcriptionConfigured: configured}));
+      outgoing.writeHead(serviceDraining ? 503 : 200, {
+        'Content-Type': 'application/json',
+        'Cache-Control': 'no-store',
+        'Content-Length': String(body.length),
+      });
+      outgoing.end(incoming.method === 'HEAD' ? undefined : body);
+      return true;
+    }
+    if (pathname === '/api/version') {
+      const version = currentAppVersion(process.env);
+      const body = Buffer.from(JSON.stringify({version, draining: serviceDraining}));
+      outgoing.writeHead(200, {
+        'Content-Type': 'application/json',
+        'Cache-Control': 'no-store',
+        'X-App-Version': version,
+        'Content-Length': String(body.length),
+      });
+      outgoing.end(incoming.method === 'HEAD' ? undefined : body);
+      return true;
+    }
+    if (pathname.startsWith('/api/') || pathname.startsWith(transferPath)) return false;
+    return tryServeStaticFast(incoming, outgoing, pathname);
+  };
+  const server = createHttpServer(request => handleRequest(request, process.env, workbench), fastHandler);
   const wss = attachStreaming(server, workbench, process.env);
   const port = Number(process.env.PORT || 8080);
   const host = process.env.HOST || '0.0.0.0';

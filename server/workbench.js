@@ -39,23 +39,33 @@ export class Workbench {
     this.networkSalt = networkSalt;
     this.diagnostics = diagnostics;
     this.analytics = analytics;
+    this._networkCache = new Map();
+    this._stmt = {
+      getVisitor: db.prepare('SELECT id FROM visitors WHERE id=?'),
+      insertVisitor: db.prepare('INSERT INTO visitors(id,created) VALUES(?,?)'),
+      upsertNetwork: db.prepare('INSERT OR REPLACE INTO visitor_networks(owner,network) VALUES(?,?)'),
+      quotaUsage: db.prepare('SELECT COUNT(*) AS count, COALESCE(SUM(duration),0) AS seconds FROM tasks WHERE owner=? AND quota_day=? AND charged=1'),
+      getVocab: db.prepare('SELECT words FROM vocabularies WHERE owner=?'),
+      listJobs: db.prepare('SELECT * FROM tasks WHERE owner=? AND expires>? AND deleted=0 ORDER BY created DESC'),
+      getOwnedJob: db.prepare('SELECT * FROM tasks WHERE id=? AND owner=? AND expires>? AND deleted=0'),
+    };
     this.queue = new TaskQueue({db, diagnostics, analytics, env, directory, recognize, polish, encodeWav});
   }
 
-  identity(request) {
+  identity(request, url) {
     const match = request.headers.get('cookie')?.match(/(?:^|;\s*)lp_guest=([A-Za-z0-9_-]{43})(?:;|$)/);
     const owner = match ? hash(match[1]) : '';
-    const secure = new URL(request.url).protocol === 'https:' ? '; Secure' : '';
+    const secure = (url || new URL(request.url)).protocol === 'https:' ? '; Secure' : '';
     const cookieFor = token => 'lp_guest=' + token + '; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000' + secure;
-    if (owner && this.db.prepare('SELECT id FROM visitors WHERE id=?').get(owner)) return {owner, cookie: cookieFor(match[1])};
+    if (owner && this._stmt.getVisitor.get(owner)) return {owner, cookie: cookieFor(match[1])};
     const token = randomBytes(32).toString('base64url');
     const id = hash(token);
-    this.db.prepare('INSERT INTO visitors(id,created) VALUES(?,?)').run(id, now());
+    this._stmt.insertVisitor.run(id, now());
     return {owner: id, cookie: cookieFor(token)};
   }
 
   quota(owner) {
-    const usage = this.db.prepare('SELECT COUNT(*) AS count, COALESCE(SUM(duration),0) AS seconds FROM tasks WHERE owner=? AND quota_day=? AND charged=1').get(owner, day());
+    const usage = this._stmt.quotaUsage.get(owner, day());
     return {
       dailyFiles: this.dailyCount, dailySeconds: this.dailySeconds,
       usedFiles: usage.count, usedSeconds: usage.seconds,
@@ -81,7 +91,7 @@ export class Workbench {
   }
 
   owns(owner, id) {
-    return this.db.prepare('SELECT * FROM tasks WHERE id=? AND owner=? AND expires>? AND deleted=0').get(id, owner, now());
+    return this._stmt.getOwnedJob.get(id, owner, now());
   }
 
   historicalRates() {
@@ -187,14 +197,22 @@ export class Workbench {
       versions:job.versions?Object.fromEntries(Object.entries(job.versions).map(([level,{segments,...variant}])=>[level,variant])):null};
   }
 
-  vocabulary(owner){return JSON.parse(this.db.prepare('SELECT words FROM vocabularies WHERE owner=?').get(owner)?.words||'[]')}
+  vocabulary(owner){return JSON.parse(this._stmt.getVocab.get(owner)?.words||'[]')}
 
   async route(request) {
-    const identity = this.identity(request);
+    const url = new URL(request.url);
+    const identity = this.identity(request, url);
     const ip = request.headers.get('x-real-ip');
-    if (ip) this.db.prepare('INSERT OR REPLACE INTO visitor_networks(owner,network) VALUES(?,?)').run(identity.owner, hash(this.networkSalt + ip));
+    if (ip) {
+      const last = this._networkCache.get(identity.owner);
+      if (last !== ip) {
+        this._stmt.upsertNetwork.run(identity.owner, hash(this.networkSalt + ip));
+        if (this._networkCache.size >= 10000) this._networkCache.clear();
+        this._networkCache.set(identity.owner, ip);
+      }
+    }
     let response;
-    try { response = await this.dispatch(request, identity.owner); }
+    try { response = await this.dispatch(request, identity.owner, url); }
     catch (error) {
       console.warn('Anonymous request failed', error.name);
       response = json({error: '任务处理失败，请稍后重试'}, 500);
@@ -203,8 +221,9 @@ export class Workbench {
     return response;
   }
 
-  async dispatch(request, owner) {
-    const {pathname} = new URL(request.url);
+  async dispatch(request, owner, parsedUrl) {
+    const url = parsedUrl || new URL(request.url);
+    const {pathname} = url;
     if (pathname === '/api/visit' && request.method === 'POST') {
       const body = await request.json();
       if (typeof body.event !== 'string' || !/^[0-9a-f-]{36}$/.test(body.event)) return json({error: '访问编号无效'}, 400);
@@ -219,7 +238,9 @@ export class Workbench {
     if(pathname==='/api/vocabulary/import'&&request.method==='POST'){try{return json(await importVocabulary((await request.formData()).get('file')))}catch(error){return json({error:error.message},400)}}
     if (pathname === '/api/session' && request.method === 'GET') return json(this.quota(owner));
     if (pathname === '/api/jobs' && request.method === 'GET') {
-      return json({jobs: this.db.prepare('SELECT * FROM tasks WHERE owner=? AND expires>? AND deleted=0 ORDER BY created DESC').all(owner, now()).map(row => new URL(request.url).searchParams.get('compact')==='1'?this.listView(row):this.view(row)), quota: this.quota(owner)});
+      const compact = url.searchParams.get('compact') === '1';
+      const rows = this._stmt.listJobs.all(owner, now());
+      return json({jobs: rows.map(row => compact ? this.listView(row) : this.view(row)), quota: this.quota(owner)});
     }
     if (pathname === '/api/jobs' && request.method === 'POST') return this.create(request, owner);
     const match = pathname.match(/^\/api\/jobs\/([0-9a-f-]{36})(?:\/(audio|retry|summary))?$/);

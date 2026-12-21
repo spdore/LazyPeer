@@ -10,12 +10,22 @@ function fastPath(url) {
 
 const STREAM_CONTENT_THRESHOLD = 2 * 1024 * 1024;
 
-export function createHttpServer(handleRequest) {
+export function createHttpServer(handleRequest, fastHandler) {
   return createServer(async (incoming, outgoing) => {
     const incomingStarted = Date.now();
     const method = incoming.method;
     const path = fastPath(incoming.url);
     const isBodyless = method === 'GET' || method === 'HEAD';
+    if (isBodyless && fastHandler) {
+      try {
+        if (await fastHandler(incoming, outgoing, path)) return;
+      } catch (error) {
+        console.error('Fast request failed', error.name);
+        if (!outgoing.headersSent) outgoing.writeHead(500, {'Content-Type': 'application/json'});
+        outgoing.end('{"error":"处理失败，请稍后重试"}');
+        return;
+      }
+    }
     const isJobMutation = !isBodyless && path.startsWith('/api/jobs');
     const job = isJobMutation ? path.match(/^\/api\/jobs\/([0-9a-f-]{36})/)?.[1] : undefined;
     if (isJobMutation) {

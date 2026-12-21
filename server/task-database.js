@@ -29,6 +29,7 @@ export function openTaskDatabase(directory, env) {
       UNIQUE(owner,request_key)
     );
     CREATE INDEX IF NOT EXISTS task_owner ON tasks(owner,created);
+    CREATE INDEX IF NOT EXISTS task_owner_quota ON tasks(owner,quota_day,charged);
     CREATE INDEX IF NOT EXISTS task_queue ON tasks(state,created);
   `);
   if (
