@@ -145,6 +145,15 @@ function createUpstreamTransport(configuration) {
 
 const sendPlain = {compress: false};
 const sendBinary = {binary: true, compress: false};
+const MSG_LISTENING = JSON.stringify({type: 'status', status: 'listening'});
+const MSG_FINISHED = JSON.stringify({type: 'status', status: 'finished'});
+const MSG_ERR_UNFINISHED = JSON.stringify({type: 'error', message: '部分片段未返回润色结果，录音已保留，可提交完整转写。'});
+
+function extractPathname(url) {
+  const raw = url || '/';
+  const q = raw.indexOf('?');
+  return q === -1 ? raw : raw.slice(0, q);
+}
 
 export function attachStreaming(server, workbench, env) {
   const wss = new WebSocketServer({noServer: true, maxPayload: 16384, perMessageDeflate: false});
@@ -188,7 +197,8 @@ export function attachStreaming(server, workbench, env) {
   };
 
   const warmStandby = () => {
-    if (!preconnectEnabled || draining || standby) return;
+    // Do not compete with active sessions for single-connection-per-key upstream quotas.
+    if (!preconnectEnabled || draining || standby || owners.size > 0) return;
     const socket = openUpstream();
     const createdAt = Date.now();
     standby = socket;
@@ -208,7 +218,7 @@ export function attachStreaming(server, workbench, env) {
     const onDrop = () => {
       if (standby !== socket) return;
       disposeStandby();
-      if (!draining) {
+      if (!draining && owners.size === 0) {
         standbyRetry = setTimeout(warmStandby, standbyRetryDelayMs);
         standbyRetry.unref?.();
       }
@@ -224,13 +234,10 @@ export function attachStreaming(server, workbench, env) {
       standbyTimer = null;
       standby = null;
       candidate.removeAllListeners();
-      setImmediate(warmStandby);
       return {socket: candidate, preconnected: true};
     }
     if (candidate) disposeStandby();
-    const socket = openUpstream();
-    if (preconnectEnabled) setImmediate(warmStandby);
-    return {socket, preconnected: false};
+    return {socket: openUpstream(), preconnected: false};
   };
 
   if (preconnectEnabled) warmStandby();
@@ -248,7 +255,7 @@ export function attachStreaming(server, workbench, env) {
   };
 
   server.on('upgrade', (req, socket, head) => {
-    if (new URL(req.url, 'http://localhost').pathname !== '/api/live-transcription') {
+    if (extractPathname(req.url) !== '/api/live-transcription') {
       socket.destroy();
       return;
     }
@@ -274,9 +281,10 @@ export function attachStreaming(server, workbench, env) {
       let upstreamOpenMs = null, readyMs = null, firstAudioMs = null, firstTextMs = null;
       const id = randomUUID(), pending = new Set(), hotwords = workbench.vocabulary?.(owner) || [];
       const {socket: upstream, preconnected} = acquireUpstream();
-      const send = data => {
-        if (client.readyState === WebSocket.OPEN) client.send(JSON.stringify(data), sendPlain);
+      const sendRaw = payload => {
+        if (client.readyState === WebSocket.OPEN) client.send(payload, sendPlain);
       };
+      const send = data => sendRaw(JSON.stringify(data));
       const cleanup = () => {
         if (closed) return;
         closed = true;
@@ -298,11 +306,13 @@ export function attachStreaming(server, workbench, env) {
         if (client.isPaused) client.resume();
         if (client.readyState === WebSocket.OPEN) client.close(1000);
         notifyDrain();
+        if (preconnectEnabled && !draining && owners.size === 0) setImmediate(warmStandby);
       };
       const fail = message => { send({type: 'error', message}); cleanup(); };
       const sendAudio = data => {
-        if (data.length % 2 || data.length > 6400) {
-          console.warn(JSON.stringify({event: 'streaming_frame_invalid', request: id, bytes: data.length}));
+        const len = data.length;
+        if ((len & 1) || len > 6400) {
+          console.warn(JSON.stringify({event: 'streaming_frame_invalid', request: id, bytes: len}));
           fail('实时音频格式异常，录音仍会保留。');
           return;
         }
@@ -350,7 +360,7 @@ export function attachStreaming(server, workbench, env) {
           ready = true;
           readyMs = Math.round(performance.now() - startedAt);
           clearTimeout(readyTimeout);
-          send({type: 'status', status: 'listening'});
+          sendRaw(MSG_LISTENING);
         }
         const segments = value.result?.segments;
         if (segments?.length) {
@@ -383,9 +393,7 @@ export function attachStreaming(server, workbench, env) {
           }
         }
         if (status === 'eos') {
-          send(pending.size
-            ? {type: 'error', message: '部分片段未返回润色结果，录音已保留，可提交完整转写。'}
-            : {type: 'status', status: 'finished'});
+          sendRaw(pending.size ? MSG_ERR_UNFINISHED : MSG_FINISHED);
           cleanup();
         }
       });

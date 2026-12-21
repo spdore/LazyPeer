@@ -1,7 +1,7 @@
 import {LiveTranscriptWindow} from './live-transcript.js';
 
-const FRAME_SAMPLES = 320; // 20ms @ 16kHz (640 bytes/frame)
-const MAX_PREBUFFER_FRAMES = 30; // Up to 600ms buffered while upstream connects
+const FRAME_SAMPLES = 160; // 10ms @ 16kHz (320 bytes/frame)
+const MAX_PREBUFFER_FRAMES = 60; // Up to 600ms buffered while upstream connects
 const BACKPRESSURE_LIMIT = 64000;
 
 export class LiveRecordingClient {
@@ -117,7 +117,7 @@ export class LiveRecordingClient {
       if (this.socket?.readyState === WebSocket.OPEN) this.socket.send(JSON.stringify({type: 'end'}));
       else this.window.finish();
       this.releaseAudio();
-    }, 25);
+    }, 15);
   }
   releaseAudio() {
     this.source?.disconnect();
