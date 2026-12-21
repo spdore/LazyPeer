@@ -9,19 +9,27 @@ import {transcribe, transcriptionConfigured} from './transcription.js';
 import {serveTeleaiTransfer, transferPath} from './teleai.js';
 import {Workbench} from './workbench.js';
 
-const versionFiles = ['../public/index.html', '../public/workbench.css', './index.js'];
+const versionFiles = ['../public/index.html', '../public/workbench.css', './index.js'].map(
+  relative => ({relative, url: new URL(relative, import.meta.url)})
+);
 let serviceDraining = false;
+let cachedVersion = null;
+let cachedVersionUntil = 0;
 
 export function currentAppVersion(env = process.env) {
   if (env.LAZYPEER_BUILD_ID) return String(env.LAZYPEER_BUILD_ID);
+  const now = Date.now();
+  if (cachedVersion && now < cachedVersionUntil) return cachedVersion;
   const hash = createHash('sha256');
-  for (const relative of versionFiles) {
+  for (const file of versionFiles) {
     try {
-      const info = statSync(new URL(relative, import.meta.url));
-      hash.update(relative + ':' + info.size + ':' + Math.floor(info.mtimeMs) + ';');
+      const info = statSync(file.url);
+      hash.update(file.relative + ':' + info.size + ':' + Math.floor(info.mtimeMs) + ';');
     } catch {}
   }
-  return hash.digest('hex').slice(0, 12);
+  cachedVersion = hash.digest('hex').slice(0, 12);
+  cachedVersionUntil = now + 2000;
+  return cachedVersion;
 }
 
 async function summarize() {

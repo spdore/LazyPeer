@@ -1,4 +1,9 @@
 import {readFile, stat} from 'node:fs/promises';
+import {brotliCompress, constants as zlibConstants, gzip} from 'node:zlib';
+import {promisify} from 'node:util';
+
+const brotliAsync = promisify(brotliCompress);
+const gzipAsync = promisify(gzip);
 
 const publicDirectory = new URL('../public/', import.meta.url);
 const htmlType = 'text/html; charset=utf-8';
@@ -26,31 +31,74 @@ const publicFiles = new Map([
   ].map((file) => ['/' + file, [file, scriptType]])
 ]);
 
+const compressibleTypes = new Set([htmlType, scriptType, stylesheetType]);
 const staticCache = new Map();
+const statTtlMs = 2000;
+
+async function loadEntry(filename, contentType) {
+  const now = Date.now();
+  const cached = staticCache.get(filename);
+  if (cached && now < cached.checkAfter) return cached;
+
+  const fileUrl = new URL(filename, publicDirectory);
+  const info = await stat(fileUrl);
+  const baseEtag = `"${info.size.toString(16)}-${Math.floor(info.mtimeMs).toString(16)}"`;
+  if (cached && cached.baseEtag === baseEtag) {
+    cached.checkAfter = now + statTtlMs;
+    return cached;
+  }
+
+  const raw = await readFile(fileUrl);
+  const entry = {
+    baseEtag,
+    raw,
+    br: null,
+    gz: null,
+    compressible: compressibleTypes.has(contentType),
+    checkAfter: now + statTtlMs,
+  };
+  if (entry.compressible) {
+    const [br, gz] = await Promise.all([
+      brotliAsync(raw, {params: {[zlibConstants.BROTLI_PARAM_QUALITY]: 7}}),
+      gzipAsync(raw, {level: 9}),
+    ]);
+    if (br.length < raw.length) entry.br = br;
+    if (gz.length < raw.length) entry.gz = gz;
+  }
+  staticCache.set(filename, entry);
+  return entry;
+}
 
 export async function serveStatic(request, pathname) {
   if (!['GET', 'HEAD'].includes(request.method)) return new Response(null, {status: 405});
-  const entry = publicFiles.get(pathname);
-  if (!entry) return new Response('Not found', {status: 404});
-  const [filename, contentType] = entry;
-  const fileUrl = new URL(filename, publicDirectory);
-  const info = await stat(fileUrl);
-  const etag = `W/"${info.size.toString(16)}-${Math.floor(info.mtimeMs).toString(16)}"`;
+  const meta = publicFiles.get(pathname);
+  if (!meta) return new Response('Not found', {status: 404});
+  const [filename, contentType] = meta;
+  const entry = await loadEntry(filename, contentType);
+
+  const accept = entry.compressible ? (request.headers.get('accept-encoding') || '') : '';
+  let encoding = null;
+  let body = entry.raw;
+  if (entry.br && /\bbr\b/.test(accept)) {
+    encoding = 'br';
+    body = entry.br;
+  } else if (entry.gz && /\bgzip\b/.test(accept)) {
+    encoding = 'gzip';
+    body = entry.gz;
+  }
+
+  const etag = `W/${encoding ? entry.baseEtag.slice(0, -1) + '-' + encoding + '"' : entry.baseEtag}`;
   const headers = {
     'Content-Type': contentType,
     'Cache-Control': contentType === 'image/png' ? 'public, max-age=86400' : 'no-cache',
     'ETag': etag,
-    'X-Content-Type-Options': 'nosniff'
+    'Content-Length': String(body.length),
+    'X-Content-Type-Options': 'nosniff',
+    ...(entry.compressible ? {'Vary': 'Accept-Encoding'} : {}),
+    ...(encoding ? {'Content-Encoding': encoding} : {}),
   };
   if (request.headers.get('if-none-match') === etag) {
     return new Response(null, {status: 304, headers});
   }
-  if (request.method === 'HEAD') return new Response(null, {headers});
-  let cached = staticCache.get(filename);
-  if (!cached || cached.etag !== etag) {
-    const bytes = await readFile(fileUrl);
-    cached = {etag, bytes};
-    staticCache.set(filename, cached);
-  }
-  return new Response(cached.bytes, {headers});
+  return new Response(request.method === 'HEAD' ? null : body, {headers});
 }

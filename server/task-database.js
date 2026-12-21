@@ -11,6 +11,11 @@ export function openTaskDatabase(directory, env) {
   const db = new DatabaseSync(join(directory, 'tasks.sqlite'));
   db.exec(`
     PRAGMA journal_mode=WAL;
+    PRAGMA synchronous=NORMAL;
+    PRAGMA busy_timeout=5000;
+    PRAGMA cache_size=-16000;
+    PRAGMA temp_store=MEMORY;
+    PRAGMA mmap_size=67108864;
     PRAGMA foreign_keys=ON;
     CREATE TABLE IF NOT EXISTS visitors (id TEXT PRIMARY KEY, created INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS tasks (
