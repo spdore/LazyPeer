@@ -136,6 +136,17 @@ function selectVariant(entry, acceptEncoding) {
   return entry.raw;
 }
 
+export async function prewarmStaticAssets() {
+  const seen = new Set();
+  const tasks = [];
+  for (const [filename, contentType] of publicFiles.values()) {
+    if (seen.has(filename)) continue;
+    seen.add(filename);
+    tasks.push(loadEntry(filename, contentType).catch(() => {}));
+  }
+  await Promise.all(tasks);
+}
+
 export async function tryServeStaticFast(incoming, outgoing, pathname) {
   const meta = publicFiles.get(pathname);
   if (!meta) return false;

@@ -3,7 +3,7 @@ import {realpathSync, statSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {createHttpServer} from './http-server.js';
 import {json} from './http-response.js';
-import {serveStatic, tryServeStaticFast} from './static-files.js';
+import {prewarmStaticAssets, serveStatic, tryServeStaticFast} from './static-files.js';
 import {attachStreaming} from './streaming.js';
 import {transcribe, transcriptionConfigured} from './transcription.js';
 import {serveTeleaiTransfer, transferPath} from './teleai.js';
@@ -113,6 +113,7 @@ if (isMainEntry()) {
   const wss = attachStreaming(server, workbench, process.env);
   const port = Number(process.env.PORT || 8080);
   const host = process.env.HOST || '0.0.0.0';
+  await prewarmStaticAssets();
   server.listen(port, host, () => console.log(`Lazy Peer is listening on ${host}:${port} (version ${currentAppVersion()})`));
 
   let shuttingDown = false;
