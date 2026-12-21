@@ -7,6 +7,9 @@ import {liveUrl, teleaiHeaders} from './teleai.js';
 
 const liveBackpressureBytes = 64000;
 const dnsCacheTtlMs = 60_000;
+const probeTimeoutMs = 800;
+const standbyMaxAgeMs = 25_000;
+const standbyRetryDelayMs = 5_000;
 
 export function streamingUpstream(env) {
   if (env.TELEAI_API_KEY) return {url: liveUrl, headers: teleaiHeaders(env)};
@@ -52,11 +55,36 @@ function tuneSocket(socket) {
   socket.setKeepAlive?.(true, 15_000);
 }
 
-function createCachedLookup(hostname) {
+function rankAddressesByRtt(addresses, port, onRanked) {
+  if (!addresses || addresses.length <= 1) return;
+  const results = [];
+  let remaining = addresses.length;
+  for (const entry of addresses) {
+    const start = performance.now();
+    const sock = net.connect({host: entry.address, port});
+    sock.unref?.();
+    let settled = false;
+    const finish = rtt => {
+      if (settled) return;
+      settled = true;
+      sock.destroy();
+      results.push({entry, rtt});
+      if (--remaining === 0) {
+        results.sort((a, b) => a.rtt - b.rtt);
+        onRanked(results.map(r => r.entry));
+      }
+    };
+    sock.setTimeout(probeTimeoutMs);
+    sock.once('connect', () => finish(performance.now() - start));
+    sock.once('timeout', () => finish(Infinity));
+    sock.once('error', () => finish(Infinity));
+  }
+}
+
+function createCachedLookup(hostname, port = 443) {
   if (!hostname || net.isIP(hostname)) return undefined;
   let cached = null;
   let refreshing = false;
-  let index = 0;
 
   const refresh = (cb) => {
     if (refreshing && !cb) return;
@@ -65,17 +93,18 @@ function createCachedLookup(hostname) {
       refreshing = false;
       if (!error && addresses?.length) {
         cached = {addresses, expiresAt: Date.now() + dnsCacheTtlMs};
+        rankAddressesByRtt(addresses, port, ranked => {
+          if (cached) cached.addresses = ranked;
+        });
       }
       if (cb) {
         if (error || !addresses?.length) return cb(error || Error('DNS lookup returned no addresses'));
-        if (addresses.length === 1) return cb(null, addresses[0].address, addresses[0].family);
-        const pick = addresses[index++ % addresses.length];
-        cb(null, pick.address, pick.family);
+        cb(null, addresses[0].address, addresses[0].family);
       }
     });
   };
 
-  // Pre-warm DNS so the first real-time session skips resolver latency.
+  // Pre-warm DNS and rank IPs by TCP RTT so the first session picks the fastest node.
   refresh();
 
   return (host, options, callback) => {
@@ -85,8 +114,8 @@ function createCachedLookup(hostname) {
     if (cached && cached.addresses.length) {
       if (Date.now() >= cached.expiresAt) refresh();
       if (opts.all) return process.nextTick(cb, null, cached.addresses);
-      const pick = cached.addresses[index++ % cached.addresses.length];
-      return process.nextTick(cb, null, pick.address, pick.family);
+      const best = cached.addresses[0];
+      return process.nextTick(cb, null, best.address, best.family);
     }
     if (opts.all) return dns.lookup(host, opts, cb);
     refresh(cb);
@@ -94,10 +123,11 @@ function createCachedLookup(hostname) {
 }
 
 function createUpstreamTransport(configuration) {
-  if (!configuration) return {};
+  if (!configuration) return {options: {}, preconnect: false};
   let parsed;
-  try { parsed = new URL(configuration.url); } catch { return {}; }
-  const lookup = createCachedLookup(parsed.hostname);
+  try { parsed = new URL(configuration.url); } catch { return {options: {}, preconnect: false}; }
+  const port = Number(parsed.port) || (parsed.protocol === 'wss:' ? 443 : 80);
+  const lookup = createCachedLookup(parsed.hostname, port);
   const options = {};
   if (parsed.protocol === 'wss:') {
     // Reuse TLS session tickets across WebSocket upgrades while leaving sockets unpooled.
@@ -110,7 +140,7 @@ function createUpstreamTransport(configuration) {
   } else if (lookup) {
     options.lookup = lookup;
   }
-  return options;
+  return {options, preconnect: parsed.protocol === 'wss:'};
 }
 
 const sendPlain = {compress: false};
@@ -128,17 +158,94 @@ export function attachStreaming(server, workbench, env) {
     }
   };
   wss.activeSessions = () => owners.size;
-  wss.beginDrain = () => { draining = true; };
+  const configuration = streamingUpstream(env);
+  const transport = createUpstreamTransport(configuration);
+  const preconnectEnabled = Boolean(configuration && transport.preconnect && env.STREAMING_PRECONNECT !== '0');
+  let standby = null;
+  let standbyTimer = null;
+  let standbyRetry = null;
+
+  const openUpstream = () => new WebSocket(configuration.url, {
+    headers: configuration.headers,
+    handshakeTimeout: 15000,
+    maxPayload: 1024 * 1024,
+    perMessageDeflate: false,
+    ...transport.options,
+  });
+
+  const disposeStandby = () => {
+    clearTimeout(standbyTimer);
+    clearTimeout(standbyRetry);
+    standbyTimer = null;
+    standbyRetry = null;
+    const old = standby;
+    standby = null;
+    if (old) {
+      old.removeAllListeners();
+      old.on('error', () => {});
+      old.terminate();
+    }
+  };
+
+  const warmStandby = () => {
+    if (!preconnectEnabled || draining || standby) return;
+    const socket = openUpstream();
+    const createdAt = Date.now();
+    standby = socket;
+    standby._lpCreatedAt = createdAt;
+    socket.on('upgrade', () => tuneSocket(socket._socket));
+    socket.on('open', () => {
+      if (standby !== socket) return;
+      tuneSocket(socket._socket);
+      standbyTimer = setTimeout(() => {
+        if (standby === socket) {
+          disposeStandby();
+          warmStandby();
+        }
+      }, standbyMaxAgeMs);
+      standbyTimer.unref?.();
+    });
+    const onDrop = () => {
+      if (standby !== socket) return;
+      disposeStandby();
+      if (!draining) {
+        standbyRetry = setTimeout(warmStandby, standbyRetryDelayMs);
+        standbyRetry.unref?.();
+      }
+    };
+    socket.on('error', onDrop);
+    socket.on('close', onDrop);
+  };
+
+  const acquireUpstream = () => {
+    const candidate = standby;
+    if (candidate && candidate.readyState === WebSocket.OPEN && (Date.now() - (candidate._lpCreatedAt || 0)) < standbyMaxAgeMs) {
+      clearTimeout(standbyTimer);
+      standbyTimer = null;
+      standby = null;
+      candidate.removeAllListeners();
+      setImmediate(warmStandby);
+      return {socket: candidate, preconnected: true};
+    }
+    if (candidate) disposeStandby();
+    const socket = openUpstream();
+    if (preconnectEnabled) setImmediate(warmStandby);
+    return {socket, preconnected: false};
+  };
+
+  if (preconnectEnabled) warmStandby();
+
+  wss.beginDrain = () => { draining = true; disposeStandby(); };
+  wss.on('close', disposeStandby);
   wss.waitForDrain = (timeoutMs = 120000) => {
     draining = true;
+    disposeStandby();
     if (!owners.size) return Promise.resolve();
     return Promise.race([
       new Promise(resolve => drainWaiters.add(resolve)),
       new Promise(resolve => setTimeout(resolve, timeoutMs)),
     ]);
   };
-  const configuration = streamingUpstream(env);
-  const transport = createUpstreamTransport(configuration);
 
   server.on('upgrade', (req, socket, head) => {
     if (new URL(req.url, 'http://localhost').pathname !== '/api/live-transcription') {
@@ -166,13 +273,7 @@ export function attachStreaming(server, workbench, env) {
       let sequence = 1, ready = false, ended = false, closed = false;
       let upstreamOpenMs = null, readyMs = null, firstAudioMs = null, firstTextMs = null;
       const id = randomUUID(), pending = new Set(), hotwords = workbench.vocabulary?.(owner) || [];
-      const upstream = new WebSocket(configuration.url, {
-        headers: configuration.headers,
-        handshakeTimeout: 15000,
-        maxPayload: 1024 * 1024,
-        perMessageDeflate: false,
-        ...transport,
-      });
+      const {socket: upstream, preconnected} = acquireUpstream();
       const send = data => {
         if (client.readyState === WebSocket.OPEN) client.send(JSON.stringify(data), sendPlain);
       };
@@ -186,6 +287,7 @@ export function attachStreaming(server, workbench, env) {
         console.info(JSON.stringify({
           event: 'streaming_session_timing',
           request: id,
+          preconnected,
           upstreamOpenMs,
           readyMs,
           firstAudioMs,
@@ -218,8 +320,7 @@ export function attachStreaming(server, workbench, env) {
       const readyTimeout = setTimeout(() => fail('实时识别连接超时，录音仍在继续，可结束后提交转写。'), 20000);
       let endTimeout;
 
-      upstream.on('upgrade', () => tuneSocket(upstream._socket));
-      upstream.on('open', () => {
+      const sendConfig = () => {
         tuneSocket(upstream._socket);
         upstreamOpenMs = Math.round(performance.now() - startedAt);
         upstream.send(packet(1, sequence++, {
@@ -228,7 +329,14 @@ export function attachStreaming(server, workbench, env) {
           option: {smart_level: 1, enable_dialect_trans: true},
           ...(hotwords.length ? {context: {hotwords}} : {}),
         }), sendBinary);
-      });
+      };
+
+      upstream.on('upgrade', () => tuneSocket(upstream._socket));
+      if (preconnected && upstream.readyState === WebSocket.OPEN) {
+        sendConfig();
+      } else {
+        upstream.on('open', sendConfig);
+      }
       upstream.on('message', data => {
         let value;
         try { value = JSON.parse(data.toString()); } catch { fail('实时识别返回格式异常，录音仍会保留。'); return; }
