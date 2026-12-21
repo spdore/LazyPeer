@@ -1,4 +1,4 @@
-import {readFile} from 'node:fs/promises';
+import {readFile, stat} from 'node:fs/promises';
 
 const publicDirectory = new URL('../public/', import.meta.url);
 const htmlType = 'text/html; charset=utf-8';
@@ -26,16 +26,31 @@ const publicFiles = new Map([
   ].map((file) => ['/' + file, [file, scriptType]])
 ]);
 
+const staticCache = new Map();
+
 export async function serveStatic(request, pathname) {
   if (!['GET', 'HEAD'].includes(request.method)) return new Response(null, {status: 405});
   const entry = publicFiles.get(pathname);
   if (!entry) return new Response('Not found', {status: 404});
-  const bytes = request.method === 'HEAD' ? null : await readFile(new URL(entry[0], publicDirectory));
-  return new Response(bytes, {
-    headers: {
-      'Content-Type': entry[1],
-      'Cache-Control': entry[1] === 'image/png' ? 'public, max-age=86400' : 'no-cache',
-      'X-Content-Type-Options': 'nosniff'
-    }
-  });
+  const [filename, contentType] = entry;
+  const fileUrl = new URL(filename, publicDirectory);
+  const info = await stat(fileUrl);
+  const etag = `W/"${info.size.toString(16)}-${Math.floor(info.mtimeMs).toString(16)}"`;
+  const headers = {
+    'Content-Type': contentType,
+    'Cache-Control': contentType === 'image/png' ? 'public, max-age=86400' : 'no-cache',
+    'ETag': etag,
+    'X-Content-Type-Options': 'nosniff'
+  };
+  if (request.headers.get('if-none-match') === etag) {
+    return new Response(null, {status: 304, headers});
+  }
+  if (request.method === 'HEAD') return new Response(null, {headers});
+  let cached = staticCache.get(filename);
+  if (!cached || cached.etag !== etag) {
+    const bytes = await readFile(fileUrl);
+    cached = {etag, bytes};
+    staticCache.set(filename, cached);
+  }
+  return new Response(cached.bytes, {headers});
 }

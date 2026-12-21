@@ -5,6 +5,7 @@ function setEntryMode(mode){
  if(mode==='upload'&&recordingBusy()){notify('录音尚未结束，请先结束录音再切换');return}
  const recording=mode==='record';recElement('uploadEntryPanel').hidden=recording;recElement('recordEntryPanel').hidden=!recording;
  recElement('uploadEntryTab').setAttribute('aria-selected',String(!recording));recElement('recordEntryTab').setAttribute('aria-selected',String(recording));recElement('recordEntryPanel').closest('.glass').classList.toggle('recordMode',recording);
+ if(recording&&typeof liveClientReady!=='undefined')void liveClientReady.then(client=>client?.prewarm());
 }
 function defaultRecordingName(){const d=new Date(),pad=n=>String(n).padStart(2,'0');return '录音 '+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+pad(d.getMinutes())}
 function showRecordingError(message){recElement('recordError').hidden=!message;recElement('recordError').textContent=message||''}

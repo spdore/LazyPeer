@@ -81,14 +81,43 @@ export class LiveTranscriptWindow {
   finish(){this.active=false;this.state.status='finished';this.render()}
   render(){
     const labels={connecting:'正在连接实时识别…',listening:'正在听，文字会实时出现。',paused:'录音已暂停，搭子等你继续。',finishing:'正在收好最后一句…',finished:'录音已结束，实时字幕已保留。',error:this.state.error};
-    this.status.textContent=labels[this.state.status]||'正在处理…';
+    const statusText=labels[this.state.status]||'正在处理…';
+    if(this.status.textContent!==statusText)this.status.textContent=statusText;
     const nearBottom=this.body.scrollHeight-this.body.scrollTop-this.body.clientHeight<60;
     // The provider's Level 1 paragraph boundary joins finalized recognition segments.
     const paragraphs=this.state.paragraphs,visible=new Set(paragraphs.map(p=>p.id));
-    for(const [id,node] of this.finalNodes)if(!visible.has(id)){node.remove();this.finalNodes.delete(id)}
-    for(const {id,text,pending} of paragraphs){let paragraph=this.finalNodes.get(id);if(!paragraph){paragraph=this.document.createElement('p');this.finalNodes.set(id,paragraph);const next=[...this.body.children].find(node=>node.dataset?.segmentId!=null&&Number(node.dataset.segmentId)>Number(id))||this.emptyNode;this.body.insertBefore(paragraph,next);paragraph.dataset.segmentId=id}if(paragraph.textContent!==text)paragraph.textContent=text;paragraph.className=pending?'liveTranscriptPending':'liveTranscriptFinal'}
-    const connecting=this.state.status==='connecting';this.loading.hidden=!connecting;this.body.setAttribute('aria-busy',String(connecting));this.emptyNode.hidden=connecting||!!this.state.text;
-    this.pauseButton.hidden=this.stopButton.hidden=!this.active;this.pauseButton.textContent=this.state.status==='paused'?'继续录音':'暂停录音';
-    if(nearBottom)this.body.scrollTop=this.body.scrollHeight;
+    let changed=false;
+    for(const [id,node] of this.finalNodes)if(!visible.has(id)){node.remove();this.finalNodes.delete(id);changed=true}
+    for(const {id,text,pending} of paragraphs){
+      let paragraph=this.finalNodes.get(id);
+      if(!paragraph){
+        paragraph=this.document.createElement('p');
+        this.finalNodes.set(id,paragraph);
+        const numericId=Number(id);
+        let next=this.emptyNode;
+        for(const node of this.body.children){
+          const sid=node.dataset?.segmentId;
+          if(sid!=null&&Number(sid)>numericId){next=node;break}
+        }
+        this.body.insertBefore(paragraph,next);
+        paragraph.dataset.segmentId=id;
+        changed=true;
+      }
+      if(paragraph.textContent!==text){paragraph.textContent=text;changed=true}
+      const cls=pending?'liveTranscriptPending':'liveTranscriptFinal';
+      if(paragraph.className!==cls)paragraph.className=cls;
+    }
+    const connecting=this.state.status==='connecting';
+    if(this.loading.hidden!==!connecting)this.loading.hidden=!connecting;
+    const busy=String(connecting);
+    if(this.lastBusy!==busy){this.lastBusy=busy;this.body.setAttribute('aria-busy',busy)}
+    const hideEmpty=connecting||!!this.state.text;
+    if(this.emptyNode.hidden!==hideEmpty)this.emptyNode.hidden=hideEmpty;
+    const hideControls=!this.active;
+    if(this.pauseButton.hidden!==hideControls)this.pauseButton.hidden=hideControls;
+    if(this.stopButton.hidden!==hideControls)this.stopButton.hidden=hideControls;
+    const pauseText=this.state.status==='paused'?'继续录音':'暂停录音';
+    if(this.pauseButton.textContent!==pauseText)this.pauseButton.textContent=pauseText;
+    if(changed&&nearBottom)this.body.scrollTop=this.body.scrollHeight;
   }
 }

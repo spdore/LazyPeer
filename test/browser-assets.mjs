@@ -18,6 +18,10 @@ for (const page of ['/', '/admin']) {
       assert.equal(get.headers.get('content-type'), mime, asset);
       assert.equal(get.headers.get('cache-control'), 'no-cache', asset);
       assert.ok((await get.text()).trim(), asset);
+      const etag = get.headers.get('etag');
+      assert.ok(etag, asset + ' needs etag');
+      const notModified = await handleRequest(new Request(url, {headers: {'If-None-Match': etag}}));
+      assert.equal(notModified.status, 304, asset);
       const head = await handleRequest(new Request(url, {method: 'HEAD'}));
       assert.equal(head.status, 200, asset);
       assert.equal(await head.text(), '', asset);
