@@ -26,6 +26,7 @@ export class LiveRecordingClient {
     const socket = this.socket = new WebSocket(wsUrl);
     socket.binaryType = 'arraybuffer';
     let ready = false;
+    let socketOpen = false;
     let pendingFrames = [];
 
     const sendFrame = data => {
@@ -35,6 +36,18 @@ export class LiveRecordingClient {
         return;
       }
       socket.send(data);
+    };
+
+    // Stream PCM frames to the server as soon as the WebSocket opens (without waiting for
+    // upstream `ready`), so the server flushes audio on the exact microsecond `ready` arrives.
+    socket.onopen = () => {
+      if (generation !== this.generation) return;
+      socketOpen = true;
+      if (pendingFrames.length) {
+        const buffered = pendingFrames;
+        pendingFrames = [];
+        for (const frame of buffered) sendFrame(frame);
+      }
     };
 
     // Initialize AudioContext and AudioWorklet in parallel with WebSocket handshake
@@ -53,7 +66,7 @@ export class LiveRecordingClient {
       gain.gain.value = 0;
       node.port.onmessage = event => {
         if (generation !== this.generation) return;
-        if (ready) {
+        if (ready || socketOpen) {
           sendFrame(event.data);
           return;
         }

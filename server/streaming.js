@@ -6,6 +6,7 @@ import net from 'node:net';
 import {liveUrl, teleaiHeaders} from './teleai.js';
 
 const liveBackpressureBytes = 64000;
+const maxPreReadyFrames = 60; // Up to 600ms @ 10ms frames buffered server-side
 const dnsCacheTtlMs = 60_000;
 const probeTimeoutMs = 800;
 const standbyMaxAgeMs = 25_000;
@@ -280,6 +281,7 @@ export function attachStreaming(server, workbench, env) {
       let sequence = 1, ready = false, ended = false, closed = false;
       let upstreamOpenMs = null, readyMs = null, firstAudioMs = null, firstTextMs = null;
       const id = randomUUID(), pending = new Set(), hotwords = workbench.vocabulary?.(owner) || [];
+      const preReadyFrames = [];
       const {socket: upstream, preconnected} = acquireUpstream();
       const sendRaw = payload => {
         if (client.readyState === WebSocket.OPEN) client.send(payload, sendPlain);
@@ -360,6 +362,15 @@ export function attachStreaming(server, workbench, env) {
           ready = true;
           readyMs = Math.round(performance.now() - startedAt);
           clearTimeout(readyTimeout);
+          // Flush any audio frames already waiting on the server in the same microsecond as ready
+          // (eliminates an entire browser <-> server RTT on startup).
+          if (preReadyFrames.length) {
+            for (const buffered of preReadyFrames) {
+              if (closed || ended) break;
+              sendAudio(buffered);
+            }
+            preReadyFrames.length = 0;
+          }
           sendRaw(MSG_LISTENING);
         }
         const segments = value.result?.segments;
@@ -402,7 +413,22 @@ export function attachStreaming(server, workbench, env) {
         if (!closed) fail(ended ? '最后一句暂未确认，录音已保留。' : '实时识别连接断开，录音仍在继续。');
       });
       client.on('message', (data, binary) => {
-        if (binary) { if (ready && !ended && !closed) sendAudio(data); return; }
+        if (binary) {
+          if (ended || closed) return;
+          if (ready) {
+            sendAudio(data);
+            return;
+          }
+          const len = data.length;
+          if ((len & 1) || len > 6400) {
+            console.warn(JSON.stringify({event: 'streaming_frame_invalid', request: id, bytes: len}));
+            fail('实时音频格式异常，录音仍会保留。');
+            return;
+          }
+          if (preReadyFrames.length >= maxPreReadyFrames) preReadyFrames.shift();
+          preReadyFrames.push(data);
+          return;
+        }
         let command;
         try { command = JSON.parse(data.toString()); } catch { return; }
         if (command.type === 'end' && !ended) {
